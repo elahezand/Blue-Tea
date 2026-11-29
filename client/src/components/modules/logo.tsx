@@ -23,7 +23,7 @@ export default function Logo({ size = 32, light = false, withText = true, classN
             </svg>
             {withText && (
                 <span className="script whitespace-nowrap leading-none"
-                    style={{ fontSize: size * 0.85, color: light ? CREAM : "var(--head)" }}>
+                    style={{ fontSize: size * 0.85, color: light ? "var(--cream-ink)" : "var(--head)" }}>
                     Blue <span style={{ color: GREEN }}>Tea</span>
                 </span>
             )}

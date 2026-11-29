@@ -49,7 +49,7 @@ export default function AddToCart({ productID, name, price, variants }: AddToCar
                         return (
                             <label key={g} className="cursor-pointer">
                                 <input type="radio" name={weightGroup} value={g} checked={on} onChange={() => setGrams(g)} className="peer sr-only" />
-                                <span className={`inline-flex min-h-11 min-w-16 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brown ${on ? "border-brown bg-brown text-white" : "border-line bg-surface text-fg hover:border-brown/55"}`}>
+                                <span className={`inline-flex min-h-11 min-w-16 items-center justify-center rounded-full border px-3 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brown ${on ? "border-brown bg-brown text-white-ink" : "border-line bg-surface text-fg hover:border-brown/55"}`}>
                                     {label(g)}
                                 </span>
                             </label>

@@ -1,8 +1,9 @@
 "use client"
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import useIsClient from '@/hooks/useIsClient'
 import Link from 'next/link'
 import Image from "next/image"
+import { useSnowMode, WinterPhoto } from "@/components/modules/snowMode"
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
 import { SHOP, openStatus } from '@/components/modules/shopInfo'
 import { Float } from "@/components/modules/motion"
@@ -127,12 +128,19 @@ const TABS = [
 const SHOP_IMAGE = "/71SmJH0kFLL._SX679_PIbundle-3_TopRight_0_0_AA679SH20_-removebg-preview.png"
 const BOARD_PAGE_SIZE = 3
 const CAFE_PHOTO_SIZES = "(min-width: 1480px) 690px, (min-width: 1024px) 49vw, (min-width: 740px) 680px, 100vw"
+const TREE_ORNAMENTS = [
+    [50, 17], [43, 26], [56, 29], [49, 35], [37, 40], [62, 41],
+    [44, 47], [54, 51], [33, 54], [67, 55], [49, 60], [73, 64],
+    [30, 66], [59, 69], [40, 72], [78, 75], [24, 76], [53, 79],
+    [34, 84], [66, 83], [83, 88], [17, 89], [47, 89], [60, 91],
+]
 const CAFE_PHOTOS = [
     { src: "/images/blue-tea-cafe-window-view.webp", winter: "/images/blue-tea-cafe-christmas-trees.webp", alt: "Warm lights and tables inside Blue Tea" },
     { src: "/images/blue-tea-cafe-entrance.webp", winter: "/images/blue-tea-cafe-entrance-snow.webp", alt: "Blue Tea Café entrance with navy doors" },
 ]
 
 export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
+    const { snowing } = useSnowMode()
     const isClient = useIsClient()
     const status = isClient ? openStatus() : null
     const [index, setIndex] = useState(0)
@@ -166,7 +174,12 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
     return (
         <div className="storefront relative z-10">
             <Lamps />
-            <section className="relative !py-10 lg:!py-16 lg:!pb-23">
+            <section className={`relative !py-10 lg:!py-16 lg:!pb-23 ${snowing ? "overflow-x-clip" : ""}`}>
+                {snowing && (
+                    <span aria-hidden="true" className="banner-snow-edge">
+                        <span /><span /><span /><span /><span /><span />
+                    </span>
+                )}
                 <div className="container grid items-center gap-8 !max-w-[1480px] !px-5 sm:!px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-8 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] xl:gap-10 xl:!px-12">
                     <div className="banner-copy">
                         <motion.p {...m(0)} className="script mb-4 inline-block -rotate-2 text-3xl text-[var(--script)]">Good tea, good mood</motion.p>
@@ -188,7 +201,7 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                     </div>
 
                     <div className="relative mx-auto grid w-full min-w-0 max-w-[680px] gap-4 lg:mx-0 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_clamp(13.75rem,16vw,15.5rem)] lg:gap-0 lg:pb-7">
-                        <Float amount={7} className="w-full lg:w-[calc(100%+1.5rem)] lg:self-start">
+                        <Float amount={7} className={`w-full lg:w-[calc(100%+1.5rem)] lg:self-start ${snowing ? "relative -left-2.5 lg:-left-4.5" : ""}`}>
                           <div className="banner-cafe-photo polaroid polaroid-static relative w-full">
                             <span aria-hidden className="tape tape-sm -top-2 left-1 z-10 -rotate-[28deg]" />
                             <span aria-hidden className="tape tape-sm -bottom-2 right-2 z-10 -rotate-[28deg] lg:right-16" />
@@ -198,8 +211,7 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                                         className={`absolute inset-0 motion-safe:transition-opacity motion-safe:duration-[1400ms] motion-safe:ease-in-out ${photoNumber === 0 || photoIndex === photoNumber ? "opacity-100" : "opacity-0"}`}>
                                         <Image src={photo.src} alt={photo.alt} fill priority={photoNumber === 0}
                                             sizes={CAFE_PHOTO_SIZES} className="no-tint object-cover" />
-                                        <Image src={photo.winter} alt="" fill sizes={CAFE_PHOTO_SIZES}
-                                            className="christmas-photo no-tint object-cover object-right" />
+                                        <WinterPhoto src={photo.winter} sizes={CAFE_PHOTO_SIZES} className="object-right" />
                                     </div>
                                 ))}
                             </div>
@@ -208,9 +220,29 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
 
 
                         <div className="banner-visual relative z-10 mb-2 w-[78%] max-w-[270px] justify-self-end lg:mb-0 lg:w-full lg:self-end lg:translate-y-12">
+                            {snowing && (
+                                <span aria-hidden="true" className="banner-snow-ground">
+                                    <span /><span /><span />
+                                </span>
+                            )}
+                            {snowing && (
+                                <span aria-hidden="true" className="banner-snow-tree">
+                                    <span className="banner-tree-star" />
+                                    <span className="banner-tree-crown">
+                                        <span className="banner-tree-garland" />
+                                        <span className="banner-tree-garland" />
+                                        <span className="banner-tree-garland" />
+                                        {TREE_ORNAMENTS.map(([x, y], index) => (
+                                            <span key={y + ":" + x} className="banner-tree-ornament"
+                                                style={{ left: `${x}%`, top: `${y}%`, "--ornament-size": `${4.5 + (index % 4) * 1.1}%` } as CSSProperties} />
+                                        ))}
+                                    </span>
+                                    <span className="banner-tree-base" />
+                                </span>
+                            )}
                             <motion.span aria-hidden className="aframe-shadow"
                                 {...(reduce ? {} : { initial: { opacity: 0, scaleX: 0.5 }, animate: { opacity: 1, scaleX: 1 }, transition: { duration: 1, delay: 0.5, ease } })} />
-                            <motion.div className="relative [perspective:1400px]"
+                            <motion.div className="banner-board-slot relative [perspective:1400px]"
                                 {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.8, delay: 0.2, ease } })}>
                                 <div className="aframe relative lg:[transform:rotateY(-16deg)_rotateX(-2deg)]">
                                     <div aria-hidden className="aframe-back">

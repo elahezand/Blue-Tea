@@ -42,10 +42,10 @@ export const getHomeProducts = async (): Promise<CursorPaginated<Product> | null
 
 export const getProducts = async (
     category?: string,
-    { tag, limit = PRODUCTS_PER_PAGE }: { tag?: string; limit?: number } = {},
+    { tag, limit = PRODUCTS_PER_PAGE, cursor }: { tag?: string; limit?: number; cursor?: string } = {},
 ): Promise<CursorPaginated<Product>> =>
     serverFetch<CursorPaginated<Product>>({
-        endpoint: `${ENDPOINTS.PRODUCTS}${toQueryString({ category, tag, limit })}`,
+        endpoint: `${ENDPOINTS.PRODUCTS}${toQueryString({ category, tag, limit, cursor })}`,
         cacheKey: "products",
         revalidateTime: 60,
     })

@@ -68,7 +68,7 @@ export default function ThemeToggle({ onPage = false }: { onPage?: boolean }) {
                 type="button"
                 onClick={toggle}
                 aria-label="Toggle theme"
-                className={`flex size-9 cursor-pointer items-center justify-center rounded-full border border-solid bg-transparent transition-colors ${onPage ? "border-line text-fg hover:bg-soft" : "border-white/30 text-[var(--cream)] hover:bg-white/10"}`}>
+                className={`flex size-9 cursor-pointer items-center justify-center rounded-full border border-solid bg-transparent transition-colors ${onPage ? "border-line text-fg hover:bg-soft" : "border-white/30 text-cream-ink hover:bg-white/10"}`}>
                 {theme === "dark" ? <MdOutlineLightMode size={18} /> : <MdOutlineDarkMode size={18} />}
             </button>
             {phase !== "idle" && typeof document !== "undefined" && createPortal(<Doors phase={phase} />, document.body)}

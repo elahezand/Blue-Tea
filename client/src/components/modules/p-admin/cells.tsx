@@ -24,7 +24,7 @@ export function Chip({ children, tone = "plain" }: { children: ReactNode; tone?:
 }
 
 const act = "inline-flex h-8 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border border-solid px-3 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-60"
-export const actPrimary = `${act} border-brown bg-brown !text-white hover:brightness-110`
+export const actPrimary = `${act} border-brown bg-brown !text-white-ink hover:brightness-110`
 export const actGhost = `${act} border-line bg-surface text-fg hover:border-brown/50 hover:bg-soft`
 export const actDanger = `${act} border-line bg-surface text-berry hover:border-berry/50 hover:bg-berry/10`
 export const Actions = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-center gap-2">{children}</div>

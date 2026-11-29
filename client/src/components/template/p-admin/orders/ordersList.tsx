@@ -7,13 +7,12 @@ import TableState from "@/components/modules/table/tableState"
 import TableToolbar from "@/components/modules/p-admin/tableToolbar"
 import { orderFilters } from "@/components/modules/p-admin/tableFilters"
 import { Person, Actions, actPrimary, actGhost, day } from "@/components/modules/p-admin/cells"
-import { useGetAdminOrders, useShipOrder } from "@/services/order.service"
+import { useGetAdminOrders } from "@/services/order.service"
 import { formatPrice } from "@/utils/helper"
 
 export default function OrdersList() {
     const params = Object.fromEntries(useSearchParams().entries())
     const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useGetAdminOrders(params)
-    const { mutate: ship, isPending: shipping, variables: shipVars } = useShipOrder()
     const orders = data?.items ?? []
 
     return (
@@ -23,7 +22,7 @@ export default function OrdersList() {
             </thead>
             <tbody>
                 {orders.map((o) => {
-                    const canShip = !o.canceledAt && !o.shippedAt && (o.isPaid || o.paymentMethod === "cash")
+                    const canShip = !o.canceledAt && !o.shippedAt && o.isPaid && ["paid", "processing"].includes(o.status ?? "")
                     return (
                         <tr key={o._id}>
                             <td className="whitespace-nowrap font-medium text-fg">#{String(o._id).slice(-6).toUpperCase()}</td>
@@ -31,7 +30,9 @@ export default function OrdersList() {
                             <td className="whitespace-nowrap text-sm text-muted">{day(o.createdAt)}</td>
                             <td>
                                 <div className="flex flex-col items-start gap-1">
-                                    <Badge value={o.isPaid ? "Paid" : "Unpaid"} />
+                                    <Badge value={o.paymentStatus} />
+                                    {o.gatewayState === "unknown" && <span className="text-xs text-muted">Gateway review required</span>}
+                                    {o.refundStatus === "required" && <span className="text-xs text-muted">Refund pending</span>}
                                     <span className="text-xs capitalize text-muted">{o.paymentMethod}</span>
                                 </div>
                             </td>
@@ -40,7 +41,7 @@ export default function OrdersList() {
                             <td>
                                 <Actions>
                                     <Link href={`/p-admin/orders/${o._id}`} className={actGhost}>Detail</Link>
-                                    {canShip && <button type="button" disabled={shipping && shipVars?.id === o._id} onClick={() => ship({ id: o._id })} className={actPrimary}>Ship</button>}
+                                    {canShip && <Link href={`/p-admin/orders/${o._id}`} className={actPrimary}>Ship</Link>}
                                 </Actions>
                             </td>
                         </tr>

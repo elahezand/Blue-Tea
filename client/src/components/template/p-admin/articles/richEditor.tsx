@@ -30,7 +30,7 @@ export default function RichEditor({ value, onChange }: RichEditorProps) {
                 {([["B", "toggleBold", "bold", "Bold"], ["I", "toggleItalic", "italic", "Italic"], ["S", "toggleStrike", "strike", "Strikethrough"], ["List", "toggleBulletList", "bulletList", "Bullet list"]] as const).map(([label, cmd, name, aria]) => (
                     <button key={name} type="button" aria-label={aria} aria-pressed={editor.isActive(name)}
                         onClick={() => editor.chain().focus()[cmd]().run()}
-                        className={`h-8 min-w-8 cursor-pointer rounded-full border border-solid px-3 text-sm font-medium transition-colors ${editor.isActive(name) ? "border-transparent bg-[var(--navy)] text-[var(--cream)]" : "border-line bg-surface text-fg hover:bg-soft"}`}>
+                        className={`h-8 min-w-8 cursor-pointer rounded-full border border-solid px-3 text-sm font-medium transition-colors ${editor.isActive(name) ? "border-transparent bg-[var(--navy)] text-cream-ink" : "border-line bg-surface text-fg hover:bg-soft"}`}>
                         {label}
                     </button>
                 ))}

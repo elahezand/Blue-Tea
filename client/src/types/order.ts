@@ -1,7 +1,7 @@
 import type { ID } from "./api"
 import type { User } from "./user"
 
-export type OrderStatus = "pending" | "paid" | "processing" | "shipped" | "delivered" | "canceled"
+export type OrderStatus = "created" | "pending" | "paid" | "processing" | "shipped" | "delivered" | "completed" | "canceled"
 
 export type PaymentMethod = "online" | "cash"
 
@@ -30,6 +30,15 @@ export interface Order {
     status?: OrderStatus
     paymentMethod: PaymentMethod
     isPaid?: boolean
+    paymentStatus?: "pending" | "paid" | "failed" | "refunded"
+    gatewayState?: "not-started" | "starting" | "ready" | "failed" | "unknown"
+    refundStatus?: "none" | "required" | "refunded"
+    walletRefunded?: number
+    pricing?: { walletUsed?: number }
+    paymentUrl?: string | null
+    payment?: { refId?: string | null }
+    trackingCode?: string | null
+    expectedDeliveryAt?: string | null
     paidAt?: string
     shippedAt?: string
     deliveredAt?: string
@@ -43,8 +52,14 @@ export interface OrderWithUser extends Omit<Order, "user"> {
 }
 
 export interface CreateOrderBody {
-    paymentMethod: PaymentMethod
+    paymentMethod: "online"
+    useWallet?: boolean
+    expectedWalletCents?: number
     shippingAddress: ShippingAddress
+    idempotencyKey: string
+    expectedTotal: number
+    cartId: ID
+    cartRevision: number
 }
 
 export interface CreateOrderResult {

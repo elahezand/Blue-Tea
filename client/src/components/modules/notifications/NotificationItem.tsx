@@ -50,7 +50,7 @@ export function NotificationItem({ n, onOpen, onRemove, removeDisabled, removeIc
                 onClick={open}
                 className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 border-none bg-transparent px-2 py-3 text-left text-fg hover:bg-soft"
             >
-                <span aria-hidden className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-lg ${unread ? "bg-brown text-white" : "bg-soft text-link"}`}>
+                <span aria-hidden className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full text-lg ${unread ? "bg-brown text-white-ink" : "bg-soft text-link"}`}>
                     <Icon />
                 </span>
                 <span className="min-w-0 flex-1">

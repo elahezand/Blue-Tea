@@ -70,7 +70,7 @@ export default function CartPreview({ onOpen }: { onOpen: () => void }) {
                     if (!open) onOpen()
                     setOpen(!open)
                 }}
-                className="relative flex size-10 cursor-pointer items-center justify-center rounded-full text-[var(--cream)] hover:bg-white/10">
+                className="relative flex size-10 cursor-pointer items-center justify-center rounded-full text-cream-ink hover:bg-white/10">
                 <MdOutlineShoppingCart size={22} aria-hidden />
                 {count > 0 && (
                     <span aria-hidden className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-[var(--cream)] px-1 text-center text-[11px] leading-[18px] font-semibold text-[var(--navy)]">{count}</span>

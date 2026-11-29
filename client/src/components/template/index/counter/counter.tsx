@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion"
 import Image from "next/image"
+import { WinterPhoto } from "@/components/modules/snowMode"
 import Link from "next/link"
 import { MdArrowForward } from "react-icons/md"
 import { SectionHeader } from "@/components/modules/motion"
@@ -26,12 +27,9 @@ export default function Counter() {
                         sizes="100vw"
                         className="no-tint object-cover"
                     />
-                    <Image
+                    <WinterPhoto
                         src="/images/blue-tea-behind-the-counter-winter.webp"
-                        alt=""
-                        fill
-                        sizes="100vw"
-                        className="christmas-photo no-tint object-cover"
+                        sizes="100vw" className=""
                     />
                     <span aria-hidden="true" className="counter-steam">
                         <span />
@@ -40,7 +38,7 @@ export default function Counter() {
                     </span>
                 </motion.div>
                 <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#091a30] via-[#091a30]/45 to-transparent" />
-                <div className="container flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 text-[var(--cream)] [--head:var(--cream)] [--script:var(--cream)]">
+                <div className="container flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-5 text-cream-ink [--head:var(--cream-ink)] [--script:var(--cream-ink)]">
                     <div>
                         <SectionHeader titleId="counter-title" title="Behind the counter" align="start" animated={false} className="mb-3" />
                         <p className="mb-5 max-w-md text-sm leading-relaxed sm:text-base">From the first brew to the last cup, there’s always a seat for you at Blue Tea.</p>

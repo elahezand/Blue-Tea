@@ -13,32 +13,41 @@ const ADMIN_DASHBOARD_KEY = ["admin", "dashboard"]
 
 type OrderResponse = ApiResponse<Order>
 
+const WALLET_KEY = ["wallet"]
+export const useGetMyWallet = (enabled: boolean) =>
+    useGet<ApiResponse<{ balanceCents: number }>, { balanceCents: number }>(`${ENDPOINTS.MY_ORDERS}/wallet`, {}, {
+        queryKey: WALLET_KEY,
+        enabled,
+        select: ({ data }) => data,
+    })
+
 export const useGetMyOrders = (params: ListParams = {}) =>
     useInfiniteQuery<Order>(ENDPOINTS.MY_ORDERS, { limit: ACCOUNT_PER_PAGE, ...params }, {
         queryKey: [...ORDERS_KEY, "me", params],
         placeholderData: keepPreviousData,
     })
 
-export const useGetMyOrder = (id?: ID | null) =>
+export const useGetMyOrder = (id?: ID | null, monitor = false) =>
     useGet<OrderResponse, Order>(`${ENDPOINTS.MY_ORDERS}/${id}`, {}, {
         queryKey: [...ORDERS_KEY, "me", id],
         enabled: !!id,
         select: (res) => res.data,
+        refetchInterval: monitor ? (query) => query.state.data?.data?.paymentStatus === "pending" ? 5000 : false : false,
     })
 
 export const useCreateOrder = (onSuccessCallback?: (order: Order) => void) => {
     const queryClient = useQueryClient()
 
-    return usePost<ApiResponse<CreateOrderResult>, CreateOrderBody>(ENDPOINTS.ORDERS, {
+    return usePost<ApiResponse<CreateOrderResult>, CreateOrderBody>(ENDPOINTS.ORDERS_CHECKOUT, {
         onSuccess: ({ data }) => {
+            queryClient.invalidateQueries({ queryKey: CART_KEY })
+            queryClient.invalidateQueries({ queryKey: ORDERS_KEY })
+            queryClient.invalidateQueries({ queryKey: WALLET_KEY })
             if (data?.paymentUrl) {
                 toast.success("Taking you to the payment page")
                 window.location.href = data.paymentUrl
                 return
             }
-            toast.success("Your order is placed")
-            queryClient.invalidateQueries({ queryKey: CART_KEY })
-            queryClient.invalidateQueries({ queryKey: ORDERS_KEY })
             queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY })
             if (data?.order) onSuccessCallback?.(data.order)
         },
@@ -53,6 +62,7 @@ export const useCancelMyOrder = () => {
         onSuccess: () => {
             toast.success("Your order is canceled")
             queryClient.invalidateQueries({ queryKey: ORDERS_KEY })
+            queryClient.invalidateQueries({ queryKey: WALLET_KEY })
             queryClient.invalidateQueries({ queryKey: DASHBOARD_KEY })
         },
         errorFallback: "This order can't be canceled anymore",
@@ -88,13 +98,29 @@ export const useGetAdminOrder = (id?: ID | null) =>
 export const useShipOrder = () => {
     const queryClient = useQueryClient()
 
-    return usePatch<OrderResponse>(ENDPOINTS.ORDERS_SHIP, {
+    return usePatch<OrderResponse, { trackingCode: string; expectedDeliveryAt?: string }>(ENDPOINTS.ORDERS_SHIP, {
         onSuccess: () => {
             toast.success("Order marked as shipped")
             queryClient.invalidateQueries({ queryKey: ADMIN_ORDERS_KEY })
             queryClient.invalidateQueries({ queryKey: ADMIN_DASHBOARD_KEY })
         },
         errorFallback: "Couldn't update the order",
+    })
+}
+
+export function useUpdateDeliveryEstimate(id: ID) {
+    const queryClient = useQueryClient()
+    return usePatch<OrderResponse, { expectedDeliveryAt: string }>(`${ENDPOINTS.ADMIN_ORDERS}/${id}/delivery-estimate`, {
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_ORDERS_KEY }),
+        errorFallback: "Couldn't update the delivery estimate",
+    })
+}
+
+export function useCheckOrderRefund(id: ID) {
+    const queryClient = useQueryClient()
+    return usePatch<OrderResponse>(`${ENDPOINTS.ADMIN_ORDERS}/${id}/check-refund`, {
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_ORDERS_KEY }),
+        errorFallback: "Couldn't confirm the refund",
     })
 }
 

@@ -1,5 +1,5 @@
 "use client"
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -10,14 +10,13 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { checkoutSchema, type CheckoutInput } from "@/validators/order"
 import { useAddToCart, useApplyDiscount, useClearCart, useGetMyCart, useRemoveFromCart } from "@/services/cart.service"
-import { useCreateOrder } from "@/services/order.service"
-import { applyFieldErrors } from "@/utils/apiError"
+import { useCreateOrder, useGetMyWallet } from "@/services/order.service"
 import { ROUTES } from "@/utils/constant"
 import { formatGrams, formatPrice } from "@/utils/helper"
 import type { CartItem } from "@/types/cart"
 
-export default function CartItems() {
-    const { data: cart, isLoading } = useGetMyCart()
+export default function CartItems({ checkout = false }: { checkout?: boolean }) {
+    const { data: cart, isLoading, refetch } = useGetMyCart()
     const items = cart?.items ?? []
 
     const { mutate: addItem, isPending: changing, variables: changingVars } = useAddToCart({ notify: false })
@@ -25,9 +24,12 @@ export default function CartItems() {
     const { mutate: clearCart, isPending: clearing } = useClearCart()
 
     const [code, setCode] = useState("")
+    const [useWallet, setUseWallet] = useState(false)
+    const { data: wallet, refetch: refetchWallet } = useGetMyWallet(checkout)
+    const checkoutAttempt = useRef<{ signature: string; key: string } | null>(null)
     const { mutate: applyDiscount, isPending: applying } = useApplyDiscount(() => setCode(""))
 
-    const isBusy = (item: CartItem) => clearing ||
+    const isBusy = (item: CartItem) => ordering || clearing ||
         (changing && changingVars?.product === item.product._id && changingVars?.grams === item.grams) ||
         (removing && removingId === item._id)
 
@@ -38,7 +40,11 @@ export default function CartItems() {
 
     const totalShown = formatPrice(cart?.totalPrice ?? 0)
     const discount = cart?.discount ?? 0
-    const payShown = formatPrice(cart?.finalPrice ?? (cart?.totalPrice ?? 0) - discount)
+    const expectedTotal = cart?.finalPrice ?? (cart?.totalPrice ?? 0) - discount
+    const payShown = formatPrice(expectedTotal)
+    const walletCents = Math.min(wallet?.balanceCents ?? 0, Math.round(expectedTotal * 100))
+    const walletUsed = useWallet && walletCents > 0
+    const onlineCents = Math.round(expectedTotal * 100) - (walletUsed ? walletCents : 0)
     const totalCount = cart?.totalCount ?? 0
 
     const router = useRouter()
@@ -46,13 +52,38 @@ export default function CartItems() {
 
     const { register, handleSubmit, setError, formState: { errors } } = useForm<CheckoutInput>({
         resolver: zodResolver(checkoutSchema),
-        defaultValues: { fullName: "", phone: "", address: "", city: "", postalCode: "", paymentMethod: "online" },
+        defaultValues: { fullName: "", phone: "", address: "", city: "", postalCode: "" },
     })
 
-    const submitOrder = ({ paymentMethod, ...shippingAddress }: CheckoutInput) =>
-        createOrder({ paymentMethod, shippingAddress }, { onError: (error) => applyFieldErrors(error, setError) })
+    const submitOrder = (shippingAddress: CheckoutInput) => {
+        if (!cart?.cartId || ordering || applying || changing || removing || clearing) return
+        const { cartId, cartRevision = 0 } = cart
+        const expectedWalletCents = walletUsed ? walletCents : undefined
+        const signature = JSON.stringify({ shippingAddress, expectedTotal, cartId, cartRevision, expectedWalletCents })
+        if (checkoutAttempt.current?.signature !== signature) {
+            checkoutAttempt.current = { signature, key: crypto.randomUUID() }
+        }
 
-    const labels: Record<Exclude<keyof CheckoutInput, "paymentMethod">, string> = { fullName: "Full name", phone: "Phone", address: "Address", city: "City", postalCode: "Postal code" }
+        createOrder({
+            paymentMethod: "online",
+            useWallet: walletUsed, expectedWalletCents,
+            shippingAddress: { ...shippingAddress, postalCode: shippingAddress.postalCode || undefined },
+            expectedTotal, cartId, cartRevision, idempotencyKey: checkoutAttempt.current.key,
+        }, {
+            onError: (error) => {
+                for (const [field, message] of Object.entries(error.errors ?? {})) {
+                    const name = field.replace(/^shippingAddress\./, "")
+                    if (name in labels) setError(name as keyof CheckoutInput, { type: "server", message })
+                }
+                if (error.status === 409 || error.status === 422) {
+                    void refetch()
+                    if (checkout) void refetchWallet()
+                }
+            },
+        })
+    }
+
+    const labels: Record<keyof CheckoutInput, string> = { fullName: "Full name", phone: "Phone", address: "Address", city: "City", postalCode: "Postal code (optional)" }
 
     if (isLoading) return <Loader inline label="Loading your cart" />
 
@@ -62,6 +93,7 @@ export default function CartItems() {
                 <EmptyState icon={<MdOutlineShoppingCart />} title="Your cart is empty"
                     text="Add a tea, a brewer or a cup and it will show up here."
                     href="/products" action="Browse the store" />
+                {checkout && <Link href="/account/orders" className="link-more mx-auto mt-4 block w-fit">View your orders</Link>}
             </div>
         )
     }
@@ -106,7 +138,7 @@ export default function CartItems() {
                         {totalCount} {totalCount === 1 ? "item" : "items"}
                         <span className="ms-4">Subtotal <span className="font-semibold text-fg">{totalShown}</span></span>
                     </p>
-                    <button type="button" onClick={() => clearCart()} disabled={clearing}
+                    <button type="button" onClick={() => clearCart()} disabled={clearing || ordering}
                         className="cursor-pointer border-none bg-transparent p-0 text-sm text-muted underline-offset-4 hover:text-berry hover:underline disabled:cursor-wait">
                         {clearing ? "Emptying..." : "Empty cart"}
                     </button>
@@ -114,16 +146,19 @@ export default function CartItems() {
 
                 <div className="mt-4 rounded-2xl border border-solid border-line bg-surface px-5 py-4">
                     {cart?.discountCode ? (
-                        <p className="m-0 text-sm text-muted">Code <span className="font-semibold text-fg">{cart.discountCode}</span> is on: {formatPrice(discount)} off</p>
+                        <div className="flex items-center justify-between gap-3">
+                            <p className="m-0 text-sm text-muted">Code <span className="font-semibold text-fg">{cart.discountCode}</span> · {formatPrice(discount)} off</p>
+                            <button type="button" disabled={applying || ordering} onClick={() => applyDiscount({ code: null })} className="btn btn-outline">Remove code</button>
+                        </div>
                     ) : (
                         <div className="flex flex-wrap items-end gap-2">
                             <div className="min-w-40 flex-1">
                                 <label htmlFor="discount-code" className="field-label !mb-1 text-xs">Discount code</label>
-                                <input id="discount-code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} autoComplete="off"
-                                    onKeyDown={(e) => { if (e.key === "Enter" && code.trim()) applyDiscount({ code: code.trim() }) }}
+                                <input id="discount-code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} autoComplete="off" disabled={ordering || applying}
+                                    onKeyDown={(e) => { if (e.key === "Enter" && code.trim() && !ordering && !applying) applyDiscount({ code: code.trim() }) }}
                                     className="field field-sm !rounded-full !px-4 !py-2 uppercase" />
                             </div>
-                            <button type="button" onClick={() => applyDiscount({ code: code.trim() })} disabled={!code.trim() || applying}
+                            <button type="button" onClick={() => applyDiscount({ code: code.trim() })} disabled={!code.trim() || applying || ordering}
                                 className="classic !px-5 !py-2 disabled:cursor-not-allowed disabled:opacity-60">
                                 {applying ? "Checking..." : "Apply"}
                             </button>
@@ -132,20 +167,22 @@ export default function CartItems() {
                 </div>
                 </div>
 
-                <form onSubmit={handleSubmit(submitOrder)} noValidate className="rounded-2xl border border-solid border-line bg-surface p-6 lg:sticky lg:top-24">
+                {checkout ? <form onSubmit={handleSubmit(submitOrder)} noValidate className="rounded-2xl border border-solid border-line bg-surface p-6 lg:sticky lg:top-24">
                     <h2 className="mb-4 text-xl text-fg">Delivery details</h2>
                     {(Object.keys(labels) as (keyof typeof labels)[]).map((field) => (
                         <div key={field} className="mb-3">
                             <label htmlFor={`ship-${field}`} className="field-label">{labels[field]}</label>
-                            <input {...register(field)} id={`ship-${field}`} aria-invalid={!!errors[field]} className="field" />
+                            <input {...register(field)} id={`ship-${field}`} readOnly={ordering} aria-invalid={!!errors[field]} className="field" />
                             {errors[field] && <p className="auth-error" role="alert">{errors[field]?.message}</p>}
                         </div>
                     ))}
-                    <label htmlFor="pay" className="field-label mt-2">Payment</label>
-                    <select id="pay" {...register("paymentMethod")} className="field mb-5">
-                        <option value="online">Pay online</option>
-                        <option value="cash">Pay with cash</option>
-                    </select>
+                    {expectedTotal > 0 && wallet && (
+                        <label className="mb-4 flex items-center gap-3 text-sm text-fg">
+                            <input type="checkbox" checked={walletUsed} disabled={ordering || walletCents === 0} onChange={event => setUseWallet(event.target.checked)} />
+                            Use wallet · {formatPrice(wallet.balanceCents / 100)} available
+                        </label>
+                    )}
+                    {onlineCents > 0 && <p className="mb-5 text-sm text-muted">Pay online with ZarinPal.</p>}
                     {discount > 0 && (
                         <div className="flex items-baseline justify-between border-t border-line pt-4 text-sm text-muted">
                             <span>Discount{cart?.discountCode ? ` (${cart.discountCode})` : ""}</span>
@@ -156,10 +193,17 @@ export default function CartItems() {
                         <span className="text-muted">Total</span>
                         <span className="font-display text-2xl font-semibold text-fg">{payShown}</span>
                     </div>
-                    <button type="submit" disabled={ordering} className="auth-btn disabled:cursor-wait disabled:opacity-60">
-                        {ordering ? "Placing your order..." : "Place order"}
+                    {!!cart?.shippingCost && <p className="text-sm text-muted">Includes {formatPrice(cart.shippingCost)} shipping.</p>}
+                    {walletUsed && <p className="text-sm text-muted">Wallet {formatPrice(walletCents / 100)} · Due online {formatPrice(onlineCents / 100)}</p>}
+                    <button type="submit" disabled={!cart?.cartId || ordering || applying || changing || removing || clearing} className="auth-btn disabled:cursor-wait disabled:opacity-60">
+                        {ordering ? "Placing your order..." : onlineCents > 0 ? "Confirm & Pay" : walletUsed ? "Pay with wallet" : "Confirm order"}
                     </button>
-                </form>
+                </form> : (
+                    <div className="self-start rounded-2xl border border-solid border-line bg-surface p-6">
+                        <p className="mb-4 flex justify-between gap-4 font-semibold text-fg"><span>Total</span><span>{payShown}</span></p>
+                        <Link href="/checkout" className="btn btn-primary">Place order</Link>
+                    </div>
+                )}
             </div>
         </div>
     )

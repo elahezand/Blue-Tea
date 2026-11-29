@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { WinterPhoto } from "@/components/modules/snowMode"
 import Link from "next/link"
 import { MdOutlineBakeryDining, MdOutlineLunchDining, MdOutlineWbSunny } from "react-icons/md"
 import { SectionHeader } from "@/components/modules/motion"
@@ -59,12 +60,9 @@ export default function Pairings({ menu }: { menu: MenuSection[] }) {
                             sizes="(min-width: 992px) 45vw, 100vw"
                             className="no-tint object-cover object-[center_63%]"
                         />
-                        <Image
+                        <WinterPhoto
                             src="/images/blue-tea-cafe-window-table-winter.webp"
-                            alt=""
-                            fill
-                            sizes="(min-width: 992px) 45vw, 100vw"
-                            className="christmas-photo no-tint object-cover object-[center_63%]"
+                            sizes="(min-width: 992px) 45vw, 100vw" className="object-[center_63%]"
                         />
                     </div>
                 </figure>

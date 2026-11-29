@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { WinterPhoto } from "@/components/modules/snowMode"
 import { LuCoffee, LuStore, LuTruck } from 'react-icons/lu'
 import { Float, Parallax, Stagger, Item, MotionDiv, SectionHeader } from '@/components/modules/motion'
 
@@ -29,12 +30,12 @@ export default function About() {
               <span aria-hidden className="tape tape-sm -bottom-2 right-2 z-10 -rotate-[28deg]" />
               <div className="relative aspect-video overflow-hidden bg-soft">
                 <Image src="/images/blue-tea-order-pickup-branded.webp" alt="A café worker handing Blue Tea boxes to a courier" fill sizes={photoSizes} className="no-tint object-cover" />
-                <Image src="/images/blue-tea-order-pickup-winter.webp" alt="" fill sizes={photoSizes} className="christmas-photo no-tint object-cover" />
+                <WinterPhoto src="/images/blue-tea-order-pickup-winter.webp" sizes={photoSizes} />
               </div>
             </div>
           </Float></Parallax>
           <MotionDiv initial={{ opacity: 0, scale: 0.6, rotate: -10 }} whileInView={{ opacity: 1, scale: 1, rotate: 6 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 260, damping: 14, delay: 0.5 }} className="absolute top-8 right-2 sm:-right-3">
-            <span className="block rounded-full bg-[var(--navy)] px-5 py-2 text-sm font-semibold text-[var(--cream)] shadow-md ring-1 ring-[var(--lamp)]/40">Brewed to order</span>
+            <span className="block rounded-full bg-[var(--navy)] px-5 py-2 text-sm font-semibold text-cream-ink shadow-md ring-1 ring-[var(--lamp)]/40">Brewed to order</span>
           </MotionDiv>
         </MotionDiv>
 

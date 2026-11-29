@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { WinterPhoto } from "@/components/modules/snowMode"
 import { Parallax, Stagger, Item, MotionDiv, PageHeader } from '@/components/modules/motion'
 import Barista from '@/components/template/index/barista/barista'
 
@@ -38,12 +39,9 @@ export default function About() {
                     sizes="(min-width: 1024px) 50vw, 100vw"
                     className="no-tint object-cover"
                   />
-                  <Image
+                  <WinterPhoto
                     src="/images/blue-tea-tasting-corner-winter.webp"
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                    className="christmas-photo no-tint object-cover"
+                    sizes="(min-width: 1024px) 50vw, 100vw" className=""
                   />
                 </div>
               </div>
@@ -55,10 +53,10 @@ export default function About() {
           <p className="script mb-6 text-center text-3xl text-[var(--script)]">What we care about</p>
           <Stagger as="ul" gap={0.1} className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
             {values.map((v, i) => (
-              <Item as="li" key={v.title} y={14} className="rounded-3xl bg-[var(--navy)] p-6 text-[var(--cream)] sm:p-8">
+              <Item as="li" key={v.title} y={14} className="rounded-3xl bg-[var(--navy)] p-6 text-cream-ink sm:p-8">
                 <span className="font-display text-3xl text-[var(--lamp)]">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 mb-2 text-xl text-[var(--cream)]">{v.title}</h3>
-                <p className="m-0 text-sm leading-relaxed text-[var(--cream)]/75">{v.text}</p>
+                <h3 className="mt-3 mb-2 text-xl text-cream-ink">{v.title}</h3>
+                <p className="m-0 text-sm leading-relaxed text-cream-ink/75">{v.text}</p>
               </Item>
             ))}
           </Stagger>

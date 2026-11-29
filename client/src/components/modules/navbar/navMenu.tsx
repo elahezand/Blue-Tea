@@ -57,7 +57,7 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
 
     const active = (href: string) =>
         href === "/" ? pathname === "/" : pathname.startsWith(href)
-    const cls = (href: string) => `${base} ${active(href) ? "bg-white/15 text-white" : "text-[var(--cream)]"}`
+    const cls = (href: string) => `${base} ${active(href) ? "bg-white/15 text-white-ink" : "text-cream-ink"}`
     const mcls = (href: string) => `${mbase} ${active(href) ? "bg-soft text-link" : "text-fg"}`
 
     const links: { href: string; label: string; plain?: boolean }[] = [
@@ -88,7 +88,7 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
                             )}
                         </div>
                     ) : (
-                        <Link key={l.href} href={l.href} className={l.plain ? `${base} text-[var(--cream)]` : cls(l.href)}>{l.label}</Link>
+                        <Link key={l.href} href={l.href} className={l.plain ? `${base} text-cream-ink` : cls(l.href)}>{l.label}</Link>
                     )
                 )}
             </nav>
@@ -97,7 +97,7 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
                 <Link href="/#reservation" className="btn btn-outline-light btn-sm hidden sm:inline-flex">
                     <span className="xl:hidden">Book</span><span className="hidden xl:inline">Book a table</span>
                 </Link>
-                <Link href="/favorites" aria-label={favoriteCount ? `Favorites, ${favoriteCount} items` : "Favorites"} className="relative flex size-10 items-center justify-center rounded-full text-[var(--cream)] hover:bg-white/10">
+                <Link href="/favorites" aria-label={favoriteCount ? `Favorites, ${favoriteCount} items` : "Favorites"} className="relative flex size-10 items-center justify-center rounded-full text-cream-ink hover:bg-white/10">
                     <MdFavoriteBorder size={22} aria-hidden />
                     {favoriteCount > 0 && (
                         <span aria-hidden="true" className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-[var(--cream)] px-1 text-center text-[11px] leading-[18px] font-semibold text-[var(--navy)]">{favoriteCount}</span>
@@ -113,7 +113,7 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
                 )}
                 <button ref={menuButton} type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-nav"
                     aria-label={open ? "Close menu" : "Open menu"}
-                    className={`relative z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-white/30 text-[var(--cream)] transition-colors lg:hidden ${open ? "bg-white/15" : "bg-transparent"}`}>
+                    className={`relative z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-white/30 text-cream-ink transition-colors lg:hidden ${open ? "bg-white/15" : "bg-transparent"}`}>
                     {open ? <MdClose size={20} /> : <MdMenu size={20} />}
                 </button>
             </div>

@@ -52,7 +52,7 @@ export default function NotificationBell({ scope, allHref, popoverClass = "right
             >
                 <MdOutlineNotifications aria-hidden />
                 {unread.length > 0 && (
-                    <span aria-hidden className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[11px] leading-5 font-semibold text-white">
+                    <span aria-hidden className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[11px] leading-5 font-semibold text-white-ink">
                         {unread.length > 5 ? "5+" : unread.length}
                     </span>
                 )}

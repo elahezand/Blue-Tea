@@ -73,9 +73,9 @@ export const useRemoveCart = () => {
 export const useApplyDiscount = (onSuccessCallback?: () => void) => {
     const queryClient = useQueryClient()
 
-    return usePost<CartResponse, { code: string }>(ENDPOINTS.CART_DISCOUNT, {
-        onSuccess: () => {
-            toast.success("Discount code applied")
+    return usePost<CartResponse, { code: string | null }>(ENDPOINTS.CART_DISCOUNT, {
+        onSuccess: (_response, { code }) => {
+            toast.success(code ? "Discount code applied" : "Discount code removed")
             queryClient.invalidateQueries({ queryKey: CART_KEY })
             onSuccessCallback?.()
         },

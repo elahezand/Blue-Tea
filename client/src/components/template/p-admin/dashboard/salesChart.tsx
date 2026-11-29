@@ -15,7 +15,7 @@ export default function SalesChart({ data }: { data: DailySales[] }) {
             <div className="flex h-56 items-end gap-1 border-b border-line pb-px" role="img" aria-label="Sales per day">
                 {data.map((d) => (
                     <div key={d.date} className="group relative flex h-full flex-1 flex-col justify-end">
-                        <span className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--navy)] px-2 py-1 text-xs text-[var(--cream)] opacity-0 transition-opacity group-hover:opacity-100">
+                        <span className="pointer-events-none absolute -top-1 left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-[var(--navy)] px-2 py-1 text-xs text-cream-ink opacity-0 transition-opacity group-hover:opacity-100">
                             {label(d.date)} · {formatPrice(d.total)} · {d.orders} {d.orders === 1 ? "order" : "orders"}
                         </span>
                         <div className="rounded-t-md bg-brown/80 transition-colors group-hover:bg-brown" style={{ height: `${Math.max((d.total / max) * 100, d.total ? 2 : 0)}%` }} />

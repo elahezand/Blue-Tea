@@ -1,8 +1,9 @@
 "use client"
 
-import { useState, type CSSProperties } from "react"
+import type { CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { LuSnowflake } from "react-icons/lu"
+import { useSnowMode } from "@/components/modules/snowMode"
 
 const SNOWFLAKES = Array.from({ length: 95 }, (_, index) => {
     const duration = 5 + (index * 17 % 90) / 10
@@ -17,7 +18,7 @@ const SNOWFLAKES = Array.from({ length: 95 }, (_, index) => {
 })
 
 export default function ChristmasToggle() {
-    const [snowing, setSnowing] = useState(false)
+    const { snowing, toggleSnow } = useSnowMode()
 
     return (
         <>
@@ -26,8 +27,8 @@ export default function ChristmasToggle() {
                 aria-label="Christmas snow"
                 aria-pressed={snowing}
                 title="Christmas snow"
-                onClick={() => setSnowing((active) => !active)}
-                className="christmas-toggle flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-solid border-white/30 bg-transparent text-[var(--cream)] transition-colors hover:bg-white/10 aria-pressed:border-[var(--cream)] aria-pressed:text-[var(--cream)]"
+                onClick={toggleSnow}
+                className="christmas-toggle flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-solid border-white/30 bg-transparent text-cream-ink transition-colors hover:bg-white/10 aria-pressed:border-[var(--cream)] aria-pressed:text-cream-ink"
             >
                 <LuSnowflake size={18} aria-hidden />
             </button>

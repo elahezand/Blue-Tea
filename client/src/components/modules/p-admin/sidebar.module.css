@@ -4,7 +4,7 @@
 
  .sidebar_item .sidebar_link {
      text-decoration: none;
-     color: #fff;
+     color: var(--white-ink);
      padding: 1rem 2rem;
      display: flex;
      align-items: center;
@@ -15,11 +15,11 @@
  .sidebar_item .sidebar_link:hover {
      background-color: var(--green-olive);
      border-radius: var(--border-radius);
-     color: #fff;
+     color: var(--white-ink);
  }
 
  .sidebar_item .sidebar_link i {
-     color: #fff;
+     color: var(--white-ink);
  }
 
  .sidebar_item .sidebar_link {
@@ -29,11 +29,11 @@
  .sidebar_item.active .sidebar_link {
      background-color: var(--green-olive);
      border-radius: var(--border-radius);
-     color: #fff;
+     color: var(--white-ink);
  }
 
  .sidebar_item.active .sidebar_link i {
-     color: #fff;
+     color: var(--white-ink);
  }
 
  .submenu {
@@ -43,7 +43,7 @@
  .submenu .submenu_item a {
      padding: 0.7rem 1rem;
      display: block;
-     color: #fff;
+     color: var(--white-ink);
      font-size: 0.85rem;
      font-weight: 600;
      text-decoration: none;
@@ -68,5 +68,5 @@
      border-top: 2px solid #fff;
      padding: 3rem 0;
      align-self: flex-end;
-     color: #fff;
+     color: var(--white-ink);
  }

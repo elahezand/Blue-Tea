@@ -8,7 +8,7 @@ type Tab = "" | "true" | "false"
 
 const TABS: [Tab, string][] = [["", "All"], ["true", "Answered"], ["false", "Waiting"]]
 
-const chip = (on: boolean) => `cursor-pointer whitespace-nowrap rounded-full border border-solid px-4 py-1.5 text-sm font-medium transition-colors ${on ? "border-brown bg-brown text-white" : "border-line bg-surface text-fg hover:border-brown/50"}`
+const chip = (on: boolean) => `cursor-pointer whitespace-nowrap rounded-full border border-solid px-4 py-1.5 text-sm font-medium transition-colors ${on ? "border-brown bg-brown text-white-ink" : "border-line bg-surface text-fg hover:border-brown/50"}`
 
 export default function CommentsClient() {
     const [tab, setTab] = useState<Tab>("")

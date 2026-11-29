@@ -7,7 +7,7 @@ export default function Sidebar() {
     return (
         <div>
             <div className="px-2">
-                <Logo light size={34} className="text-[var(--cream)]" />
+                <Logo light size={34} className="text-cream-ink" />
                 <span className="script mt-1 block text-2xl text-[var(--lamp)]">Admin panel</span>
             </div>
             <div className="mt-8">

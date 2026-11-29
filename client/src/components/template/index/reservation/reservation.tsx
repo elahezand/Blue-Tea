@@ -18,7 +18,7 @@ const EMPTY: ReservationInput = { name: "", email: "", phone: "", date: "", time
 const errId = (name: keyof ReservationInput) => `res-${name}-error`
 
 const legendClass = "mb-4 flex items-center gap-3 font-display text-xl font-medium text-fg"
-const legendNumber = "flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] font-body text-xs font-semibold text-[var(--cream)]"
+const legendNumber = "flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--navy)] font-body text-xs font-semibold text-cream-ink"
 
 export default function Reservation() {
   const [booked, setBooked] = useState<Booking | null>(null)
@@ -214,15 +214,15 @@ export default function Reservation() {
 
           <aside
             aria-labelledby="reservation-hours"
-            className="flex min-w-0 flex-col gap-5 bg-[var(--storefront-chrome)] p-6 text-[var(--cream)] sm:p-10"
+            className="flex min-w-0 flex-col gap-5 bg-[var(--storefront-chrome)] p-6 text-cream-ink sm:p-10"
           >
             <div>
-              <h3 id="reservation-hours" className="mb-2 flex items-center gap-2 font-display text-xl text-[var(--cream)]">
+              <h3 id="reservation-hours" className="mb-2 flex items-center gap-2 font-display text-xl text-cream-ink">
                 <MdOutlineAccessTime aria-hidden className="shrink-0 text-[var(--gold-on-navy)]" />
                 Opening hours
               </h3>
               {status && (
-                <p className="m-0 flex items-center gap-2 text-sm text-[var(--cream)]/80">
+                <p className="m-0 flex items-center gap-2 text-sm text-cream-ink/80">
                   <span aria-hidden className={`size-2 shrink-0 rounded-full ${status.open ? "bg-[var(--green)]" : "bg-[var(--cream)]/50"}`} />
                   {status.text}
                 </p>
@@ -232,7 +232,7 @@ export default function Reservation() {
             <dl className="m-0 divide-y divide-[var(--cream)]/20 border-y border-[var(--cream)]/20 text-sm">
               {SHOP.hours.map(({ days, time }) => (
                 <div key={days} className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-3">
-                  <dt className="text-[var(--cream)]/80">{days}</dt>
+                  <dt className="text-cream-ink/80">{days}</dt>
                   <dd className="m-0 whitespace-nowrap font-medium">{time}</dd>
                 </div>
               ))}

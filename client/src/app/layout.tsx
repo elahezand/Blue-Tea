@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-brown focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-brown focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white-ink">Skip to content</a>
         <Toaster position="top-center" toastOptions={{
           duration: 3500,
           style: { background: "var(--surface)", color: "var(--fg)", border: "1px solid var(--line)", borderRadius: "9999px", padding: "10px 18px", fontSize: "0.9rem", boxShadow: "0 12px 30px -14px rgba(20,41,90,.35)" },

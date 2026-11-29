@@ -20,8 +20,8 @@ export default function BrewGuide({ brewTemp, brewTime, brewAmount }: BrewGuideP
                 {steps.map(({ icon: Icon, label, value }) => (
                     <li key={label} className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-white/20 px-2 py-4 text-center">
                         <Icon aria-hidden className="text-2xl text-[var(--script-on-navy)]" />
-                        <span className="text-xs uppercase tracking-wider text-[var(--cream)]/80">{label}</span>
-                        <span className="font-display text-lg font-semibold text-[var(--cream)]">{value}</span>
+                        <span className="text-xs uppercase tracking-wider text-cream-ink/80">{label}</span>
+                        <span className="font-display text-lg font-semibold text-cream-ink">{value}</span>
                     </li>
                 ))}
             </ul>

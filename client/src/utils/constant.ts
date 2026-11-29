@@ -38,7 +38,7 @@ export const ENDPOINTS = {
   WISHLIST_IDS: "/wishlist/ids",
   WISHLIST_TOGGLE: "/wishlist/toggle",
 
-  ORDERS: "/orders",
+  ORDERS_CHECKOUT: "/orders/checkout",
   MY_ORDERS: "/orders/me",
   MY_ORDERS_CANCEL: "/orders/me/cancel",
   MY_ORDERS_DELIVERED: "/orders/me/delivered",

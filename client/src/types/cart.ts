@@ -12,12 +12,15 @@ export interface CartItem {
 }
 
 export interface Cart {
+    cartId?: ID | null
+    cartRevision?: number
     items: CartItem[]
     totalCount: number
     totalPrice: number
     discountCode?: string | null
     discount?: number
     finalPrice?: number
+    shippingCost?: number
 }
 
 export interface AdminCart extends Cart {

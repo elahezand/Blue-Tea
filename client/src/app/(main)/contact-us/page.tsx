@@ -34,14 +34,14 @@ export default function page() {
                             <Logo size={210} text={false} light className="pointer-events-none absolute end-8 top-[34%] opacity-[0.08]" />
                             <div className="relative flex flex-1 flex-col p-6 sm:p-8">
                                 <span className="script text-3xl text-[var(--script-on-navy)]">Come say hi</span>
-                                <h2 className="mb-5 mt-1 text-2xl font-semibold" style={{ color: "var(--cream)" }}>Visit or call</h2>
-                                <address className="m-0 flex flex-col gap-4 text-sm not-italic text-[var(--cream)]">
+                                <h2 className="mb-5 mt-1 text-2xl font-semibold" style={{ color: "var(--cream-ink)" }}>Visit or call</h2>
+                                <address className="m-0 flex flex-col gap-4 text-sm not-italic text-cream-ink">
                                     <div className={row}><MdOutlineLocationOn className={icon} /><span>{SHOP.address} <a className="ms-1 font-medium text-[var(--lamp)] underline underline-offset-4" target="_blank" rel="noreferrer" href={SHOP_DIRECTIONS_URL}>Get directions</a></span></div>
                                     <div className={row}><MdOutlinePhone className={icon} /><a href={SHOP.phoneHref} className="hover:text-[var(--lamp)]">{SHOP.phone}</a></div>
                                     <div className={row}><MdOutlineMail className={icon} /><a href={`mailto:${SHOP.email}`} className="hover:text-[var(--lamp)]">{SHOP.email}</a></div>
                                 </address>
-                                <h3 className="mb-2 mt-auto flex items-center gap-2 pt-8 text-base font-semibold" style={{ color: "var(--cream)" }}><MdOutlineAccessTime className="text-[var(--lamp)]" />Opening hours</h3>
-                                <ul className="m-0 list-none p-0 text-sm text-[var(--cream)]">
+                                <h3 className="mb-2 mt-auto flex items-center gap-2 pt-8 text-base font-semibold" style={{ color: "var(--cream-ink)" }}><MdOutlineAccessTime className="text-[var(--lamp)]" />Opening hours</h3>
+                                <ul className="m-0 list-none p-0 text-sm text-cream-ink">
                                     {SHOP.hours.map((h: { days: string; time: string }, i: number) => (
                                         <li key={h.days} className={`flex justify-between gap-4 py-2 ${i < SHOP.hours.length - 1 ? "border-b border-dotted border-white/25" : ""}`}>
                                             <span className="opacity-80">{h.days}</span><span className="font-medium tabular-nums">{h.time}</span>

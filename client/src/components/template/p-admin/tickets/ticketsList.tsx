@@ -38,7 +38,7 @@ export default function TicketsList() {
                     return (
                         <Link key={s.key} href={{ pathname: "/p-admin/tickets", search: params.toString() }} scroll={false} aria-current={status === s.key ? "true" : undefined}
                             className={`admin-card flex items-center gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-md ${status === s.key ? "!border-brown ring-2 ring-brown/20" : ""}`}>
-                            <span className={`admin-icon ${s.key === "open" && (s.value ?? 0) > 0 ? "!bg-brown !text-white" : ""}`}><s.icon /></span>
+                            <span className={`admin-icon ${s.key === "open" && (s.value ?? 0) > 0 ? "!bg-brown !text-white-ink" : ""}`}><s.icon /></span>
                             <span>
                                 <span className="block text-sm text-muted">{s.label}</span>
                                 <span className="block font-display text-2xl font-semibold text-fg">{s.value ?? "—"}</span>
@@ -77,7 +77,7 @@ export default function TicketsList() {
                                     <span className="block text-xs text-muted">{t.replyCount ?? 0} {t.replyCount === 1 ? "reply" : "replies"}</span>
                                 </td>
                                 <td className="text-end">
-                                    <Link href={`/p-admin/tickets/${t._id}`} className={`inline-flex h-8 items-center rounded-full border border-solid px-4 text-xs font-medium ${waiting ? "border-brown bg-brown !text-white hover:brightness-110" : "border-line bg-surface text-fg hover:bg-soft"}`}>{waiting ? "Reply" : "View"}</Link>
+                                    <Link href={`/p-admin/tickets/${t._id}`} className={`inline-flex h-8 items-center rounded-full border border-solid px-4 text-xs font-medium ${waiting ? "border-brown bg-brown !text-white-ink hover:brightness-110" : "border-line bg-surface text-fg hover:bg-soft"}`}>{waiting ? "Reply" : "View"}</Link>
                                 </td>
                             </tr>
                         )

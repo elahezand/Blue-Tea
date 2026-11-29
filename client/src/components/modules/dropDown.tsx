@@ -11,15 +11,15 @@ const TONE: Record<Tone, Record<"idle" | "open" | "active" | "subIdle" | "subAct
     light: {
         idle: "border-transparent text-fg hover:bg-soft",
         open: "border-line bg-soft text-fg",
-        active: "border-transparent bg-[var(--navy)] text-[var(--cream)]",
+        active: "border-transparent bg-[var(--navy)] text-cream-ink",
         subIdle: "text-muted hover:bg-soft hover:text-fg",
-        subActive: "bg-[var(--navy)] font-semibold text-[var(--cream)]",
+        subActive: "bg-[var(--navy)] font-semibold text-cream-ink",
     },
     dark: {
-        idle: "border-transparent text-[var(--cream)]/85 hover:bg-white/10",
-        open: "border-white/15 bg-white/10 text-white",
+        idle: "border-transparent text-cream-ink/85 hover:bg-white/10",
+        open: "border-white/15 bg-white/10 text-white-ink",
         active: "border-transparent bg-[var(--cream)] text-[var(--navy)]",
-        subIdle: "text-[var(--cream)]/70 hover:bg-white/10 hover:text-white",
+        subIdle: "text-cream-ink/70 hover:bg-white/10 hover:text-white-ink",
         subActive: "bg-[var(--cream)] font-semibold text-[var(--navy)]",
     },
 }

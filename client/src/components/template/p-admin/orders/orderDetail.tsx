@@ -5,7 +5,7 @@ import Badge from "@/components/modules/badge"
 import Loader from "@/components/feedback/loader"
 import OrderTimeline from "@/components/modules/order/orderTimeline"
 import { actDanger, actPrimary } from "@/components/modules/p-admin/cells"
-import { useCancelOrder, useCancelOrderItem, useGetAdminOrder, useShipOrder } from "@/services/order.service"
+import { useCancelOrder, useCheckOrderRefund, useGetAdminOrder, useShipOrder, useUpdateDeliveryEstimate } from "@/services/order.service"
 import { formatPrice } from "@/utils/helper"
 import type { ID } from "@/types/api"
 
@@ -13,19 +13,19 @@ export default function OrderDetail({ id }: { id: ID }) {
     const { data: order, isLoading, isError } = useGetAdminOrder(id)
     const { mutate: ship, isPending: shipping } = useShipOrder()
     const { mutate: cancel, isPending: canceling } = useCancelOrder()
-    const { mutate: cancelItem, isPending: cancelingItem, variables: cancelVars } = useCancelOrderItem()
+    const { mutate: estimate, isPending: estimating } = useUpdateDeliveryEstimate(id)
+    const { mutate: checkRefund, isPending: checkingRefund } = useCheckOrderRefund(id)
 
     if (isLoading) return <Loader inline label="Loading the order" />
     if (isError || !order) return <p className="rounded-2xl bg-soft/70 px-5 py-10 text-center text-muted">This order was not found.</p>
 
     const open = !order.canceledAt && !order.deliveredAt
-    const canShip = open && !order.shippedAt && (order.isPaid || order.paymentMethod === "cash")
+    const canShip = open && !order.shippedAt && order.isPaid && ["paid", "processing"].includes(order.status ?? "")
+    const canEstimate = open && order.isPaid && ["paid", "processing", "shipped"].includes(order.status ?? "")
     const address = order.shippingAddress
 
     const confirmCancel = () => swal({ title: "Cancel this whole order?", icon: "warning", buttons: ["No", "Yes, cancel"] })
         .then((ok) => { if (ok) cancel({ id: order._id }) })
-    const confirmCancelItem = (item: ID) => swal({ title: "Cancel this item?", icon: "warning", buttons: ["No", "Yes"] })
-        .then((ok) => { if (ok) cancelItem({ id: order._id, payload: { item } }) })
 
     return (
         <div className="flex flex-col gap-6">
@@ -37,14 +37,35 @@ export default function OrderDetail({ id }: { id: ID }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <Badge value={order.status} />
-                    <Badge value={order.isPaid ? "Paid" : "Unpaid"} />
-                    {canShip && <button type="button" disabled={shipping} onClick={() => ship({ id: order._id })} className={actPrimary}>Mark as shipped</button>}
-                    {open && !order.shippedAt && <button type="button" disabled={canceling} onClick={confirmCancel} className={actDanger}>Cancel order</button>}
+                    <Badge value={order.paymentStatus} />
+                    {order.gatewayState === "unknown" && <Badge value="Gateway review required" />}
+                    {order.refundStatus === "required" && <button type="button" disabled={checkingRefund} onClick={() => checkRefund({})} className={actPrimary}>Check refund</button>}
+                    {open && !order.shippedAt && !["starting", "unknown"].includes(order.gatewayState ?? "") && <button type="button" disabled={canceling} onClick={confirmCancel} className={actDanger}>Cancel order</button>}
                 </div>
             </div>
 
             <div className="admin-card p-5">
                 <OrderTimeline order={order} />
+                {order.trackingCode && <p className="mt-3 text-sm text-fg">Tracking code <strong>{order.trackingCode}</strong></p>}
+                {order.expectedDeliveryAt && <p className="text-sm text-muted">Estimated delivery {order.expectedDeliveryAt.slice(0, 10)}</p>}
+                {order.payment?.refId && <p className="text-sm text-muted">Payment reference {order.payment.refId}</p>}
+                {order.refundStatus === "required" && <p className="text-sm text-muted">Refund awaiting gateway confirmation.</p>}
+                {canShip && <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => {
+                    event.preventDefault()
+                    const data = new FormData(event.currentTarget)
+                    ship({ id, payload: { trackingCode: String(data.get("trackingCode") ?? "").trim() } })
+                }}>
+                    <label className="text-sm text-fg">Tracking code<input className="field" name="trackingCode" maxLength={60} required /></label>
+                    <button disabled={shipping} className={actPrimary}>Mark as shipped</button>
+                </form>}
+                {canEstimate && <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={event => {
+                    event.preventDefault()
+                    const data = new FormData(event.currentTarget)
+                    estimate({ payload: { expectedDeliveryAt: String(data.get("expectedDeliveryAt") ?? "") } })
+                }}>
+                    <label className="text-sm text-fg">Estimated delivery<input className="field" type="date" name="expectedDeliveryAt" defaultValue={order.expectedDeliveryAt?.slice(0, 10)} required /></label>
+                    <button disabled={estimating} className={actPrimary}>Save estimate</button>
+                </form>}
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -57,9 +78,7 @@ export default function OrderDetail({ id }: { id: ID }) {
                                     <span className={`block truncate font-medium text-fg ${item.isCanceled ? "line-through" : ""}`}>{item.title || "Item"}</span>
                                     <span className="text-xs text-muted">{item.quantity} × {formatPrice(item.price)}</span>
                                 </span>
-                                {item.isCanceled ? <Badge value="Canceled" /> : open && !order.shippedAt && item._id && (
-                                    <button type="button" disabled={cancelingItem && cancelVars?.payload?.item === item._id} onClick={() => confirmCancelItem(item._id as ID)} className={actDanger}>Cancel item</button>
-                                )}
+                                {item.isCanceled && <Badge value="Canceled" />}
                             </li>
                         ))}
                     </ul>

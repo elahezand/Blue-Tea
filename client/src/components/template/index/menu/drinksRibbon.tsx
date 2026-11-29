@@ -4,7 +4,7 @@ const drinks = ["Matcha latte", "Sencha", "Flat white", "Masala chai", "Cold bre
 
 export default function DrinksRibbon() {
     return (
-        <div aria-hidden className="menu-ribbon bg-[var(--storefront-chrome)] py-4 text-[var(--cream)]">
+        <div aria-hidden className="menu-ribbon bg-[var(--storefront-chrome)] py-4 text-cream-ink">
             <div className="menu-ribbon-track flex w-max">
                 {[0, 1].map((copy) => (
                     <div key={copy} className="menu-ribbon-group flex min-w-screen shrink-0 items-center justify-around">

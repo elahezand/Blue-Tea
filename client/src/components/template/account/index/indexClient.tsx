@@ -37,15 +37,15 @@ export default function IndexClient() {
                 <Stat label="Orders" value={data?.orders.total} sub={`${data?.orders.active ?? 0} on the way`} href="/account/orders" />
                 <Stat label="Tickets" value={data?.tickets.total} sub={`${data?.tickets.open ?? 0} open`} href="/account/tickets" />
                 <Link href={next ? "/account/reservations" : "/#reservation"} className="board flex flex-col gap-1 !rounded-2xl p-5">
-                    <span className="text-sm text-[var(--cream)]/70">Next table</span>
+                    <span className="text-sm text-cream-ink/70">Next table</span>
                     {next ? (
                         <>
-                            <span className="font-display text-xl leading-tight text-[var(--cream)]">{tableDay(next.date)}</span>
+                            <span className="font-display text-xl leading-tight text-cream-ink">{tableDay(next.date)}</span>
                             <span className="text-xs text-[var(--lamp)]">at {next.time} · {next.guests} {next.guests === 1 ? "guest" : "guests"}</span>
                         </>
                     ) : (
                         <>
-                            <span className="font-display text-xl leading-tight text-[var(--cream)]">No table booked</span>
+                            <span className="font-display text-xl leading-tight text-cream-ink">No table booked</span>
                             <span className="text-xs text-[var(--lamp)]">Book one for your next visit</span>
                         </>
                     )}

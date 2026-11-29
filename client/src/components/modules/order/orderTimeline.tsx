@@ -22,7 +22,7 @@ export default function OrderTimeline({ order }: { order: Pick<Order, "createdAt
                     <li key={s.label} className="flex flex-1 items-start gap-3 sm:flex-col sm:items-center sm:text-center">
                         <div className="flex flex-col items-center sm:w-full sm:flex-row">
                             <span className={`hidden h-0.5 flex-1 sm:block ${i === 0 ? "invisible" : done ? "bg-brown" : "bg-line"}`} />
-                            <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm ${canceled ? "bg-berry text-white" : done ? "bg-brown text-white" : "border-2 border-dashed border-line bg-surface text-muted"}`}>
+                            <span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm ${canceled ? "bg-berry text-white-ink" : done ? "bg-brown text-white-ink" : "border-2 border-dashed border-line bg-surface text-muted"}`}>
                                 {done ? <MdCheck /> : i + 1}
                             </span>
                             <span className={`hidden h-0.5 flex-1 sm:block ${i === steps.length - 1 ? "invisible" : steps[i + 1]?.at ? "bg-brown" : "bg-line"}`} />

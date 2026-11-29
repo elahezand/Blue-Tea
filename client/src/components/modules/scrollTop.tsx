@@ -19,7 +19,7 @@ export default function ScrollTop() {
                     onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}
                     initial={reduce ? false : { opacity: 0, y: 16, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.8 }} transition={{ duration: 0.25 }}
-                    className="fixed right-5 bottom-5 z-40 flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-line bg-surface text-2xl text-fg shadow-lg transition-colors hover:border-transparent hover:bg-brown hover:text-white">
+                    className="fixed right-5 bottom-5 z-40 flex size-11 cursor-pointer items-center justify-center rounded-full border border-solid border-line bg-surface text-2xl text-fg shadow-lg transition-colors hover:border-transparent hover:bg-brown hover:text-white-ink">
                     <MdKeyboardArrowUp />
                 </motion.button>
             )}

@@ -45,7 +45,7 @@ export const reservationFilters: FilterField[] = [
 ]
 export const orderFilters: FilterField[] = [
     { type: "search", name: "q", placeholder: "Search customer or order ID" },
-    { type: "select", name: "status", label: "Status", options: [{ value: "pending", label: "Pending" }, { value: "paid", label: "Paid" }, { value: "processing", label: "Processing" }, { value: "shipped", label: "Shipped" }, { value: "delivered", label: "Delivered" }, { value: "canceled", label: "Canceled" }] },
+    { type: "select", name: "status", label: "Status", options: [{ value: "created", label: "Created" }, { value: "pending", label: "Pending" }, { value: "paid", label: "Paid" }, { value: "processing", label: "Processing" }, { value: "shipped", label: "Shipped" }, { value: "delivered", label: "Delivered" }, { value: "completed", label: "Completed" }, { value: "canceled", label: "Canceled" }] },
     { type: "select", name: "type", label: "Payment", options: [{ value: "online", label: "Online" }, { value: "cash", label: "Cash" }] },
     { type: "range", name: "total", label: "Total", prefix: "$", keys: ["minTotal", "maxTotal"] },
     date("Ordered"),
