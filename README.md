@@ -52,7 +52,7 @@ Blue Tea is a full-stack café website with a digital menu, table reservations, 
 - **Customer account** — sign in with an SMS code, edit a profile, and view reservations and notifications.
 - **Admin panel** — manage the menu, catalog, articles, comments, reservations, and users.
 
-Server-side cart, order, and support ticket workflows are still in development.
+See the [checkout and payment flow](docs/order-checkout.md) for order states, API routes, and recovery tests.
 
 ## Tech stack
 
