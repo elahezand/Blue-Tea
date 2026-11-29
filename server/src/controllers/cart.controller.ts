@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express"
 import type { AddToCartBody, DiscountBody, SyncCartBody } from "../schemas/cart.schema.js"
 import type { AdminListQuery } from "../schemas/common.schema.js"
-import * as cartService from "../services/cart.service.js"
+import * as cartServiceUser from "../services/cart/user.js"
+import * as cartServiceAdmin from "../services/cart/admin.js"
 import { getUser } from "../utils/request.js"
 import { send, sendList, sendMessage } from "../utils/response.js"
 
@@ -9,7 +10,7 @@ type IdParams = { id: string }
 
 export const getCart = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        send(res, await cartService.getCart(getUser(req)._id))
+        send(res, await cartServiceUser.getCart(getUser(req)._id))
     } catch (error) {
         next(error)
     }
@@ -17,7 +18,7 @@ export const getCart = async (req: Request, res: Response, next: NextFunction) =
 
 export const addItem = async (req: Request<{}, unknown, AddToCartBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await cartService.addItem(getUser(req)._id, req.body))
+        send(res, await cartServiceUser.addItem(getUser(req)._id, req.body))
     } catch (error) {
         next(error)
     }
@@ -25,7 +26,7 @@ export const addItem = async (req: Request<{}, unknown, AddToCartBody>, res: Res
 
 export const removeItem = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        send(res, await cartService.removeItem(getUser(req)._id, req.params.id))
+        send(res, await cartServiceUser.removeItem(getUser(req)._id, req.params.id))
     } catch (error) {
         next(error)
     }
@@ -33,7 +34,7 @@ export const removeItem = async (req: Request<IdParams>, res: Response, next: Ne
 
 export const clearCart = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        send(res, await cartService.clear(getUser(req)._id))
+        send(res, await cartServiceUser.clear(getUser(req)._id))
     } catch (error) {
         next(error)
     }
@@ -41,7 +42,7 @@ export const clearCart = async (req: Request, res: Response, next: NextFunction)
 
 export const applyDiscount = async (req: Request<{}, unknown, DiscountBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await cartService.applyDiscount(getUser(req)._id, req.body.code))
+        send(res, await cartServiceUser.applyDiscount(getUser(req)._id, req.body.code))
     } catch (error) {
         next(error)
     }
@@ -51,7 +52,7 @@ export const syncCart = async (req: Request<{}, unknown, SyncCartBody>, res: Res
     try {
         const userId = getUser(req)._id
         const { items } = req.body
-        const cart = await cartService.sync(userId, items)
+        const cart = await cartServiceUser.sync(userId, items)
         send(res, cart)
     } catch (error) {
         next(error)
@@ -60,7 +61,7 @@ export const syncCart = async (req: Request<{}, unknown, SyncCartBody>, res: Res
 
 export const getAdminCarts = async (req: Request<{}, unknown, unknown, AdminListQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await cartService.listAdmin(req.query)
+        const { data, pagination } = await cartServiceAdmin.listAdmin(req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -69,7 +70,7 @@ export const getAdminCarts = async (req: Request<{}, unknown, unknown, AdminList
 
 export const removeCart = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await cartService.remove(req.params.id)
+        await cartServiceAdmin.remove(req.params.id)
         sendMessage(res, "Cart deleted")
     } catch (error) {
         next(error)

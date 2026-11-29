@@ -8,7 +8,7 @@ import contactRoutes from "./contact.routes.js"
 import dashboardRoutes from "./dashboard.routes.js"
 import menuRoutes from "./menu.routes.js"
 import notificationRoutes from "./notification.routes.js"
-import orderRoutes from "./order.routes.js"
+import orderRoutes, { adminOrderRoutes } from "./order.routes.js"
 import productRoutes from "./product.routes.js"
 import reservationRoutes from "./reservation.routes.js"
 import ticketRoutes from "./ticket.routes.js"
@@ -29,6 +29,7 @@ router.use("/menu", menuRoutes)
 router.use("/cart", cartRoutes)
 router.use("/wishlist", wishlistRoutes)
 router.use("/orders", orderRoutes)
+router.use("/admin/orders", adminOrderRoutes)
 router.use("/comments", commentRoutes)
 router.use("/contacts", contactRoutes)
 router.use("/reservations", reservationRoutes)

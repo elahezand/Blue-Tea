@@ -1,7 +1,7 @@
 import { Schema, model, type Types } from "mongoose"
 import { notifyAdmins, notifyUser } from "../utils/notify.js"
 
-export const ORDER_STATUSES = ["pending", "paid", "processing", "shipped", "delivered", "canceled"] as const
+export const ORDER_STATUSES = ["created", "pending", "paid", "processing", "shipped", "delivered", "completed", "canceled"] as const
 export const PAYMENT_METHODS = ["online", "cash"] as const
 export const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"] as const
 export const ACTORS = ["user", "admin", "system"] as const
@@ -28,7 +28,7 @@ export interface IOrder {
     user: Types.ObjectId
     items: Types.DocumentArray<IOrderItem>
     discountCode: string | null
-    pricing: { subtotal: number; discount: number; shippingCost: number; total: number }
+    pricing: { subtotal: number; discount: number; shippingCost: number; total: number; walletUsed?: number }
     shippingAddress: { fullName: string; phone: string; address: string; city: string; postalCode: string | null }
     paymentMethod: PaymentMethod
     paymentStatus: PaymentStatus
@@ -37,6 +37,15 @@ export interface IOrder {
     statusHistory: { status: OrderStatus; by: Actor; note?: string; at: Date }[]
     idempotencyKey: string | null
     stockReserved: boolean
+    couponCounted: boolean
+    couponId: Types.ObjectId | null
+    paymentDeadline: Date | null
+    gatewayState: "not-started" | "starting" | "ready" | "failed" | "unknown"
+    gatewayStartedAt: Date | null
+    amountRials: number | null
+    walletRefunded?: number
+    verifyLockedUntil: Date | null
+    refundStatus: "none" | "required" | "refunded"
     trackingCode: string | null
     shippedAt: Date | null
     expectedDeliveryAt: Date | null
@@ -78,6 +87,7 @@ const orderSchema = new Schema<IOrder>({
         discount: { type: Number, default: 0, min: 0 },
         shippingCost: { type: Number, default: 0, min: 0 },
         total: { type: Number, default: 0, min: 0 },
+        walletUsed: { type: Number, default: 0, min: 0 },
     },
     shippingAddress: {
         fullName: { type: String, required: true, trim: true },
@@ -103,6 +113,15 @@ const orderSchema = new Schema<IOrder>({
     }],
     idempotencyKey: { type: String, default: null },
     stockReserved: { type: Boolean, default: false },
+    couponCounted: { type: Boolean, default: false },
+    couponId: { type: Schema.Types.ObjectId, ref: "Discount", default: null },
+    paymentDeadline: { type: Date, default: null },
+    gatewayState: { type: String, enum: ["not-started", "starting", "ready", "failed", "unknown"], default: "not-started" },
+    gatewayStartedAt: { type: Date, default: null },
+    amountRials: { type: Number, default: null },
+    walletRefunded: { type: Number, default: 0, min: 0 },
+    verifyLockedUntil: { type: Date, default: null },
+    refundStatus: { type: String, enum: ["none", "required", "refunded"], default: "none" },
     trackingCode: { type: String, trim: true, default: null },
     shippedAt: { type: Date, default: null },
     expectedDeliveryAt: { type: Date, default: null },
@@ -120,6 +139,8 @@ const orderSchema = new Schema<IOrder>({
 orderSchema.index({ user: 1, createdAt: -1 })
 orderSchema.index({ status: 1, createdAt: -1 })
 orderSchema.index({ "payment.authority": 1 })
+orderSchema.index({ "payment.authority": 1 }, { name: "unique_order_payment_authority", unique: true, partialFilterExpression: { "payment.authority": { $type: "string" } } })
+orderSchema.index({ paymentStatus: 1, paymentDeadline: 1, _id: 1 })
 orderSchema.index({ autoCompleteAt: 1 }, { partialFilterExpression: { status: "shipped" } })
 orderSchema.index({ user: 1, idempotencyKey: 1 }, { unique: true, partialFilterExpression: { idempotencyKey: { $type: "string" } } })
 

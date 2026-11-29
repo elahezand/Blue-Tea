@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express"
 import type { CategoryBody, UpdateCategoryBody } from "../schemas/category.schema.js"
 import type { AdminListQuery } from "../schemas/common.schema.js"
-import * as categoryService from "../services/category.service.js"
+import * as categoryServicePublic from "../services/category/public.js"
+import * as categoryServiceAdmin from "../services/category/admin.js"
 import { send, sendList, sendMessage } from "../utils/response.js"
 
 type IdParams = { id: string }
@@ -9,7 +10,7 @@ type IdParams = { id: string }
 /* ---------- Public ---------- */
 export const getCategories = async (_req: Request, res: Response, next: NextFunction) => {
     try {
-        send(res, await categoryService.getTree())
+        send(res, await categoryServicePublic.getTree())
     } catch (error) {
         next(error)
     }
@@ -17,7 +18,7 @@ export const getCategories = async (_req: Request, res: Response, next: NextFunc
 /* ---------- Admin ---------- */
 export const getAdminCategories = async (req: Request<{}, any, any, AdminListQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await categoryService.listAdmin(req.query)
+        const { data, pagination } = await categoryServiceAdmin.listAdmin(req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -26,7 +27,7 @@ export const getAdminCategories = async (req: Request<{}, any, any, AdminListQue
 
 export const getCategory = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        send(res, await categoryService.getById(req.params.id))
+        send(res, await categoryServiceAdmin.getById(req.params.id))
     } catch (error) {
         next(error)
     }
@@ -34,7 +35,7 @@ export const getCategory = async (req: Request<IdParams>, res: Response, next: N
 
 export const createCategory = async (req: Request<{}, any, CategoryBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await categoryService.create(req.body, req.file), 201)
+        send(res, await categoryServiceAdmin.create(req.body, req.file), 201)
     } catch (error) {
         next(error)
     }
@@ -42,7 +43,7 @@ export const createCategory = async (req: Request<{}, any, CategoryBody>, res: R
 
 export const updateCategory = async (req: Request<IdParams, any, UpdateCategoryBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await categoryService.update(req.params.id, req.body, req.file))
+        send(res, await categoryServiceAdmin.update(req.params.id, req.body, req.file))
     } catch (error) {
         next(error)
     }
@@ -50,7 +51,7 @@ export const updateCategory = async (req: Request<IdParams, any, UpdateCategoryB
 
 export const removeCategory = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await categoryService.remove(req.params.id)
+        await categoryServiceAdmin.remove(req.params.id)
         sendMessage(res, "Category deleted")
     } catch (error) {
         next(error)

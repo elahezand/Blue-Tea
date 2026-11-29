@@ -1,14 +1,15 @@
 import type { NextFunction, Request, Response } from "express"
 import type { AdminProductQuery } from "../schemas/product.schema.js"
 import type { ProductBody, ProductQuery, UpdateProductBody } from "../schemas/product.schema.js"
-import * as productService from "../services/product.service.js"
+import * as productServicePublic from "../services/product/public.js"
+import * as productServiceAdmin from "../services/product/admin.js"
 import { send, sendList, sendMessage } from "../utils/response.js"
 
 type IdParams = { id: string }
 
 export const getProducts = async (req: Request<{}, any, any, ProductQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await productService.list(req.query)
+        const { data, pagination } = await productServicePublic.list(req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -17,7 +18,7 @@ export const getProducts = async (req: Request<{}, any, any, ProductQuery>, res:
 
 export const getProduct = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        send(res, await productService.getById(req.params.id))
+        send(res, await productServicePublic.getById(req.params.id))
     } catch (error) {
         next(error)
     }
@@ -25,7 +26,7 @@ export const getProduct = async (req: Request<IdParams>, res: Response, next: Ne
 
 export const addView = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await productService.addView(req.params.id, (req.ip ?? "unknown"))
+        await productServicePublic.addView(req.params.id, (req.ip ?? "unknown"))
         sendMessage(res, "Counted")
     } catch (error) {
         next(error)
@@ -34,7 +35,7 @@ export const addView = async (req: Request<IdParams>, res: Response, next: NextF
 
 export const getAdminProducts = async (req: Request<{}, any, any, AdminProductQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await productService.listAdmin(req.query)
+        const { data, pagination } = await productServiceAdmin.listAdmin(req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -43,7 +44,7 @@ export const getAdminProducts = async (req: Request<{}, any, any, AdminProductQu
 
 export const getAdminProduct = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        send(res, await productService.getAdminById(req.params.id))
+        send(res, await productServiceAdmin.getAdminById(req.params.id))
     } catch (error) {
         next(error)
     }
@@ -51,7 +52,7 @@ export const getAdminProduct = async (req: Request<IdParams>, res: Response, nex
 
 export const createProduct = async (req: Request<{}, any, ProductBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await productService.create(req.body, req.file), 201)
+        send(res, await productServiceAdmin.create(req.body, req.file), 201)
     } catch (error) {
         next(error)
     }
@@ -59,7 +60,7 @@ export const createProduct = async (req: Request<{}, any, ProductBody>, res: Res
 
 export const updateProduct = async (req: Request<IdParams, any, UpdateProductBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await productService.update(req.params.id, req.body, req.file))
+        send(res, await productServiceAdmin.update(req.params.id, req.body, req.file))
     } catch (error) {
         next(error)
     }
@@ -67,7 +68,7 @@ export const updateProduct = async (req: Request<IdParams, any, UpdateProductBod
 
 export const removeProduct = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await productService.remove(req.params.id)
+        await productServiceAdmin.remove(req.params.id)
         sendMessage(res, "Product deleted")
     } catch (error) {
         next(error)

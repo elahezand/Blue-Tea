@@ -12,7 +12,7 @@ export const addToCartSchema = cartLine.extend({
 })
 
 export const discountSchema = z.object({
-    code: z.string().trim().toUpperCase().min(3, "Enter a discount code").max(30),
+    code: z.string().trim().toUpperCase().min(3, "Enter a discount code").max(30).nullable(),
 })
 
 export const syncCartSchema = z.object({

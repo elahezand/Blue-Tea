@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express"
 import type { ArticleBody, UpdateArticleBody } from "../schemas/article.schema.js"
 import type { AdminListQuery, ListQuery } from "../schemas/common.schema.js"
-import * as articleService from "../services/article.service.js"
+import * as articleServicePublic from "../services/article/public.js"
+import * as articleServiceAdmin from "../services/article/admin.js"
 import { send, sendList, sendMessage } from "../utils/response.js"
 
 type IdParams = { id: string }
@@ -10,7 +11,7 @@ type IdParams = { id: string }
 
 export const getArticles = async (req: Request<{}, any, any, ListQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await articleService.list(req.query)
+        const { data, pagination } = await articleServicePublic.list(req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -19,7 +20,7 @@ export const getArticles = async (req: Request<{}, any, any, ListQuery>, res: Re
 
 export const getArticle = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        send(res, await articleService.getById(req.params.id))
+        send(res, await articleServicePublic.getById(req.params.id))
     } catch (error) {
         next(error)
     }
@@ -27,7 +28,7 @@ export const getArticle = async (req: Request<IdParams>, res: Response, next: Ne
 
 export const addView = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await articleService.addView(req.params.id, req.ip ?? "unknown")
+        await articleServicePublic.addView(req.params.id, req.ip ?? "unknown")
         sendMessage(res, "Counted")
     } catch (error) {
         next(error)
@@ -35,7 +36,7 @@ export const addView = async (req: Request<IdParams>, res: Response, next: NextF
 }
 export const getRelatedArticles = async (req: Request<IdParams, any, any, ListQuery>, res: Response, next: NextFunction) => {
     try {
-        send(res, await articleService.listRelated(req.params.id, req.query.limit))
+        send(res, await articleServicePublic.listRelated(req.params.id, req.query.limit))
     } catch (error) {
         next(error)
     }
@@ -44,7 +45,7 @@ export const getRelatedArticles = async (req: Request<IdParams, any, any, ListQu
 
 export const getAdminArticles = async (req: Request<{}, any, any, AdminListQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await articleService.listAdmin(req.query)
+        const { data, pagination } = await articleServiceAdmin.listAdmin(req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -53,7 +54,7 @@ export const getAdminArticles = async (req: Request<{}, any, any, AdminListQuery
 
 export const getAdminArticle = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        send(res, await articleService.getAdminById(req.params.id))
+        send(res, await articleServiceAdmin.getAdminById(req.params.id))
     } catch (error) {
         next(error)
     }
@@ -61,7 +62,7 @@ export const getAdminArticle = async (req: Request<IdParams>, res: Response, nex
 
 export const createArticle = async (req: Request<{}, any, ArticleBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await articleService.create(req.body, req.file), 201)
+        send(res, await articleServiceAdmin.create(req.body, req.file), 201)
     } catch (error) {
         next(error)
     }
@@ -69,7 +70,7 @@ export const createArticle = async (req: Request<{}, any, ArticleBody>, res: Res
 
 export const updateArticle = async (req: Request<IdParams, any, UpdateArticleBody>, res: Response, next: NextFunction) => {
     try {
-        send(res, await articleService.update(req.params.id, req.body, req.file))
+        send(res, await articleServiceAdmin.update(req.params.id, req.body, req.file))
     } catch (error) {
         next(error)
     }
@@ -77,7 +78,7 @@ export const updateArticle = async (req: Request<IdParams, any, UpdateArticleBod
 
 export const removeArticle = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await articleService.remove(req.params.id)
+        await articleServiceAdmin.remove(req.params.id)
         sendMessage(res, "Article deleted")
     } catch (error) {
         next(error)

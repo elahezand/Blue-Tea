@@ -23,7 +23,7 @@ const discardInvalidUpload: ErrorRequestHandler = async (error, req, _res, next)
 router.get("/", validate({ query: productQuery }), cache("products", 300), product.getProducts)
 router.get("/admin", ...admin, validate({ query: adminProductQuery }), product.getAdminProducts)
 router.get("/admin/:id", ...admin, validateId(), product.getAdminProduct)
-router.get("/:id", validateId(), cache("products", 300), product.getProduct)
+router.get("/:id", validateId(), product.getProduct)
 router.post("/:id/view", validateId(), rateLimit({ name: "product-view", max: 30, windowSec: 60 }), product.addView)
 
 router.get("/:id/comments", validateId(), validate({ query: listQuery }), cache("comments", 300), comment.getProductComments)

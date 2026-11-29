@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express"
 import type { ListQuery } from "../schemas/common.schema.js"
 import type { ToggleWishlistBody } from "../schemas/wishlist.schema.js"
-import * as wishlistService from "../services/wishlist.service.js"
+import * as wishlistService from "../services/wishlist/user.js"
 import { getUser } from "../utils/request.js"
 import { send, sendList } from "../utils/response.js"
 

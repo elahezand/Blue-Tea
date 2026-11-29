@@ -9,6 +9,7 @@ export interface IUser {
     email: string
     avatar?: string
     role: Role
+    walletBalanceCents: number
     isBanned: boolean
     bannedAt: Date | null
     banReason: string | null
@@ -23,6 +24,7 @@ const userSchema = new Schema<IUser>({
     email: { type: String, default: "", trim: true, lowercase: true },
     avatar: String,
     role: { type: String, enum: ROLES, default: "USER" },
+    walletBalanceCents: { type: Number, default: 0, min: 0, select: false },
     isBanned: { type: Boolean, default: false },
     bannedAt: { type: Date, default: null },
     banReason: { type: String, trim: true, maxlength: 300, default: null },

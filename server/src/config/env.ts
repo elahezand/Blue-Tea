@@ -15,6 +15,8 @@ export const ACCESS_TOKEN_SECRET = required("ACCESS_TOKEN_SECRET")
 export const REFRESH_TOKEN_SECRET = required("REFRESH_TOKEN_SECRET")
 export const UPLOAD_DIR = process.env.UPLOAD_DIR || "uploads"
 export const ADMIN_PHONE = process.env.ADMIN_PHONE
+export const ZARINPAL_MERCHANT_ID = process.env.ZARINPAL_MERCHANT_ID?.trim()
+export const ZARINPAL_SANDBOX = process.env.ZARINPAL_SANDBOX !== "false"
 
 export const SMTP_HOST = process.env.SMTP_HOST || ""
 export const SMTP_PORT = Number(process.env.SMTP_PORT) || 587
