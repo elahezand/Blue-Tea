@@ -25,12 +25,10 @@ const nextConfig: NextConfig = {
     },
 
     async rewrites() {
-        const source = "/uploads/:path*";
-
         return [
             {
-                source,
-                destination: new URL(source, apiUrl).href,
+                source: "/uploads/:path*",
+                destination: `${apiUrl.origin}/uploads/:path*`,
             },
         ];
     },
