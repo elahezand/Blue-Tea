@@ -151,24 +151,28 @@ test("checkout, reservation, crash recovery, and payment reconciliation", { skip
 
         await t.test("crash before a result, ambiguous request, and definite failure", async () => {
             const { user, product, discount, body } = await seed()
+            await User.create({ _id: user, phone: "+12025550118", walletBalanceCents: 300 })
+            const checkout = { ...body, useWallet: true, expectedWalletCents: 300 }
             loseRequest = true
-            const result = await service.checkout(user, body)
+            const result = await service.checkout(user, checkout)
             loseRequest = false
             assert.equal(result?.order.gatewayState, "unknown")
             assert.equal(result?.paymentUrl, null)
+            assert.equal(await getWalletBalance(user), 0)
             const id = result!.order._id
-            await expire(id)
             await sweepOrders()
             assert.equal((await Order.findById(id).lean())?.status, "created")
             const beforeReplay = requestCount
-            await service.checkout(user, body)
+            await service.checkout(user, checkout)
             assert.equal(requestCount, beforeReplay)
 
-            // Persist the state left by a crash immediately after the order transaction.
-            await Order.updateOne({ _id: id }, { $set: { gatewayState: "not-started" } })
+            await expire(id)
             await sweepOrders()
             await sweepOrders()
-            assert.equal((await Order.findById(id).lean())?.status, "canceled")
+            const expired = await Order.findById(id).lean()
+            assert.equal(expired?.status, "canceled")
+            assert.equal(expired?.gatewayState, "failed")
+            assert.equal(await getWalletBalance(user), 300)
             assert.equal((await Product.findById(product._id).lean())?.stock, 5)
             assert.equal((await Discount.findById(discount!._id).lean())?.usedCount, 0)
 
@@ -269,6 +273,68 @@ test("checkout, reservation, crash recovery, and payment reconciliation", { skip
                 assert.equal(await getWalletBalance(split.user), 500)
             } finally {
                 rejectRequest = false
+            }
+        })
+
+        await t.test("HTTP sign-in, checkout, callback, customer order and admin permissions", async () => {
+            const { default: axios } = await import("axios")
+            const { default: app } = await import("../src/app.js")
+            const { default: redis } = await import("../src/config/redis.js")
+            const { user, body } = await seed(false)
+            const phone = "+1555" + String(parseInt(randomUUID().slice(0, 6), 16)).padStart(7, "0").slice(-7)
+            await User.create({ _id: user, phone })
+            const originalPost = axios.post
+            let otp = ""
+            axios.post = async (url, payload) => {
+                assert.equal(url, "https://ippanel.com/api/select")
+                otp = payload.inputData[0]["verification-code"]
+                return { data: {} }
+            }
+            const server = app.listen(0, "127.0.0.1")
+            try {
+                await redis.ping()
+                await new Promise<void>((resolve, reject) => {
+                    if (server.listening) resolve()
+                    else server.once("listening", resolve).once("error", reject)
+                })
+                const address = server.address()
+                assert.ok(address && typeof address === "object")
+                const base = `http://127.0.0.1:${address.port}`
+                const ip = "192.0.2." + (parseInt(randomUUID().slice(0, 2), 16) % 254 + 1)
+                let cookie = ""
+                const request = (path: string, body?: object) => originalFetch(base + "/api" + path, {
+                    method: body ? "POST" : "GET",
+                    headers: { "content-type": "application/json", "x-forwarded-for": ip, cookie },
+                    body: body ? JSON.stringify(body) : undefined,
+                    redirect: "manual",
+                })
+                assert.equal((await request("/orders/checkout", body)).status, 401)
+                assert.equal((await request("/auth/send-code", { phone })).status, 200)
+                assert.match(otp, /^\d{6}$/)
+                const login = await request("/auth/verify-code", { phone, code: otp })
+                assert.equal(login.status, 200)
+                cookie = login.headers.getSetCookie().map(value => value.split(";")[0]).join("; ")
+                assert.ok(cookie)
+                assert.equal((await request("/dashboard/me")).status, 200)
+                assert.equal((await request("/orders/admin")).status, 403)
+                const checkout = await request("/orders/checkout", body)
+                assert.equal(checkout.status, 201)
+                const { data } = await checkout.json()
+                assert.match(data.paymentUrl, /StartPay/)
+                const id = data.order._id
+                paymentMode = "verify"
+                const callback = await request(`/orders/verify?orderId=${id}&Authority=${data.order.payment.authority}&Status=OK`)
+                assert.equal(callback.status, 302)
+                assert.equal(new URL(callback.headers.get("location")!).pathname, "/checkout/result")
+                assert.equal(new URL(callback.headers.get("location")!).searchParams.get("orderId"), id)
+                const order = await request(`/orders/me/${id}`)
+                assert.equal((await order.json()).data.paymentStatus, "paid")
+                await User.updateOne({ _id: user }, { $set: { role: "ADMIN" } })
+                assert.equal((await request(`/orders/admin/${id}`)).status, 200)
+            } finally {
+                axios.post = originalPost
+                redis.disconnect()
+                await new Promise<void>(resolve => server.close(() => resolve()))
             }
         })
     } finally {

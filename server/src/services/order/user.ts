@@ -67,9 +67,11 @@ async function startPayment(id: Types.ObjectId) {
         const callback = paymentCallbackUrl()
 
         callback.searchParams.set("orderId", String(id))
+
         const payment = await gateway.requestPayment({
             amountRials: order.amountRials!, callbackUrl: callback.toString(), description: "Blue Tea order " + order.orderNumber,
         })
+
         await Order.updateOne(ownsAttempt, { $set: { gatewayState: "ready", "payment.authority": payment.authority } })
     } catch (error) {
         const state = error instanceof gateway.GatewayRequestRejected ? "failed" : "unknown"

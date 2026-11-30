@@ -42,7 +42,15 @@ export async function cancel(id: string | Types.ObjectId, by: Actor, reason?: st
 
         const now = new Date()
         if (["shipped", "delivered", "completed"].includes(order.status)) throw new AppError("This order cannot be canceled after shipping", 409)
-        if (order.gatewayState === "starting" || order.gatewayState === "unknown") throw new AppError("Payment requires reconciliation before cancellation", 409)
+        // Checkout only exposes the payment URL after storing its authority.
+        const expiredUnpublishedPayment = by === "system" && order.gatewayState === "unknown" &&
+            !order.payment.authority && order.paymentDeadline && order.paymentDeadline <= now
+        if (order.gatewayState === "starting" || (order.gatewayState === "unknown" && !expiredUnpublishedPayment)) {
+            throw new AppError("Payment requires reconciliation before cancellation", 409)
+        }
+        if (by === "system" && !verifyLease && order.payment.authority) {
+            throw new AppError("The gateway payment must be verified before cancellation", 409)
+        }
 
         if (verifyLease ? order.verifyLockedUntil?.getTime() !== verifyLease.getTime() || verifyLease <= now
             : order.verifyLockedUntil && order.verifyLockedUntil > now) {
@@ -67,6 +75,7 @@ export async function cancel(id: string | Types.ObjectId, by: Actor, reason?: st
                 refundStatus: walletRefundCents ? "refunded" : "none",
                 refundAmount: walletRefundCents / 100,
                 walletRefunded: walletRefundCents / 100,
+                ...(expiredUnpublishedPayment ? { gatewayState: "failed" } : {}),
                 ...(walletRefundCents ? { refundedAt: now } : {}),
             },
             $push: { statusHistory: orderEvent("canceled", by, now, reason) },

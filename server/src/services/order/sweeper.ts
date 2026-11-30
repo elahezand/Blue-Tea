@@ -24,6 +24,7 @@ async function resolvePendingPayments() {
             paymentDeadline: { $ne: null, $lte: now },
             $or: [
                 { status: { $in: OPEN_ORDER_STATUSES }, paymentStatus: "pending", gatewayState: { $in: ["not-started", "failed", "ready"] } },
+                { status: { $in: OPEN_ORDER_STATUSES }, paymentStatus: "pending", gatewayState: "unknown", "payment.authority": null },
                 { status: "canceled", paymentStatus: "failed", gatewayState: "ready", "payment.authority": { $type: "string" } },
             ],
         }).sort({ _id: 1 }).limit(100).select("_id payment.authority").lean()
