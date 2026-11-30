@@ -100,7 +100,7 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
 
     return (
         <div className="container">
-            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div className={`grid grid-cols-[minmax(0,1fr)] items-start ${checkout ? "gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "gap-4"}`}>
                 <div className="min-w-0">
                 <ul className="m-0 list-none divide-y divide-line rounded-2xl border border-solid border-line bg-surface p-2 ps-2">
                     {items.map((item) => {

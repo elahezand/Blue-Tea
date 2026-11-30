@@ -1243,6 +1243,16 @@ body:has(.christmas-toggle[aria-pressed="true"]) .banner-board-slot {
   --menu-muted: var(--muted);
 }
 
+:root[data-theme="dark"] .cafe-menu-board [role="tab"][aria-selected="true"] {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 16%, var(--menu-back));
+  color: var(--accent);
+}
+
+:root[data-theme="dark"] .cafe-menu-board [role="tab"][aria-selected="true"] .script {
+  color: inherit;
+}
+
 .reservation-card {
   background: color-mix(in srgb, var(--cream) 75%, var(--surface));
   box-shadow: 0 14px 36px -16px rgb(16 40 70 / 0.30), 0 3px 9px -4px rgb(16 40 70 / 0.16);
