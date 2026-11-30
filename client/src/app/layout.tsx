@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import type React from "react";
 import RouteSkeleton from "@/components/feedback/routeSkeleton";
 
+
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "Blue Tea | Tea, coffee and a small shop", template: "%s | Blue Tea" },

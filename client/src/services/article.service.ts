@@ -10,6 +10,8 @@ import { ADMIN_PER_PAGE, ARTICLES_PER_PAGE, ENDPOINTS } from "@/utils/constant"
 import type { ApiResponse, CursorPaginated, ID, ListParams } from "@/types/api"
 import type { Article } from "@/types/article"
 
+export const dynamic = "force-dynamic";
+
 const ARTICLES_KEY = [ENDPOINTS.ARTICLES]
 const ADMIN_ARTICLES_KEY = ["admin", "articles"]
 
