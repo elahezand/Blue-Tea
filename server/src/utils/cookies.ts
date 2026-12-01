@@ -8,7 +8,7 @@ export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const base: CookieOptions = {
     httpOnly: true,
     secure: !IS_DEV,
-    sameSite: "lax",
+    sameSite: IS_DEV ? "lax" : "none",
     path: "/",
 }
 
