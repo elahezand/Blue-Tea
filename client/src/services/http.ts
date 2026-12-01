@@ -12,7 +12,10 @@ declare module "axios" {
     }
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL
+
+const BASE_URL = process.env.NODE_ENV === "production"
+    ? "/api"
+    : process.env.NEXT_PUBLIC_API_URL
 const REFRESH_URL = "/auth/refresh"
 
 const NO_REFRESH_URLS = ["/auth/send-code", "/auth/verify-code", "/auth/signout", "/auth/refresh"]
