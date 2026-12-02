@@ -70,3 +70,5 @@ Phone sign-in requires IPPanel credentials and Redis. Checkout transactions requ
 - In `server/`, run `node --import tsx --test tests/order-checkout.test.ts` with a local MongoDB replica set and Redis. The tests simulate the SMS and payment providers.
 
 Set `NEXT_PUBLIC_API_URL` to the deployed API base URL, including `/api`, and `NEXT_PUBLIC_SITE_URL` to the public frontend URL. Set the backend `CLIENT_URL` to the frontend origin. Image requests under `/uploads/` are forwarded to the API origin. Use the same IANA time zone for `RESERVATION_TIME_ZONE` on the server and `NEXT_PUBLIC_RESERVATION_TIME_ZONE` on the client.
+
+For the deployed Blue Tea site, set `ZARINPAL_CALLBACK_URL=https://blue-tea-pi.vercel.app/api/orders/verify` and `CLIENT_URL=https://blue-tea-pi.vercel.app` on the backend host. The Vercel frontend forwards the callback to the backend, which verifies the payment and redirects to `/checkout/result`. For local development, keep the localhost values from `server/.env.example` in `server/.env`.
