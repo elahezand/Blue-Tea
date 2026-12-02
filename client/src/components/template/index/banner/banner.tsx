@@ -140,7 +140,7 @@ const CAFE_PHOTOS = [
 ]
 
 export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
-    const { snowing } = useSnowMode()
+    const { snowVisible } = useSnowMode()
     const isClient = useIsClient()
     const status = isClient ? openStatus() : null
     const [index, setIndex] = useState(0)
@@ -174,8 +174,8 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
     return (
         <div className="storefront relative z-10">
             <Lamps />
-            <section className={`relative !py-10 lg:!py-16 lg:!pb-23 ${snowing ? "overflow-x-clip" : ""}`}>
-                {snowing && (
+            <section className={`relative !py-10 lg:!py-16 lg:!pb-23 ${snowVisible ? "overflow-x-clip" : ""}`}>
+                {snowVisible && (
                     <span aria-hidden="true" className="banner-snow-edge">
                         <span /><span /><span /><span /><span /><span />
                     </span>
@@ -201,7 +201,7 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                     </div>
 
                     <div className="relative mx-auto grid w-full min-w-0 max-w-[680px] gap-4 lg:mx-0 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_clamp(13.75rem,16vw,15.5rem)] lg:gap-0 lg:pb-7">
-                        <Float amount={7} className={`w-full lg:w-[calc(100%+1.5rem)] lg:self-start ${snowing ? "relative -left-2.5 lg:-left-4.5" : ""}`}>
+                        <Float amount={7} className="w-full lg:w-[calc(100%+1.5rem)] lg:self-start">
                           <div className="banner-cafe-photo polaroid polaroid-static relative w-full">
                             <span aria-hidden className="tape tape-sm -top-2 left-1 z-10 -rotate-[28deg]" />
                             <span aria-hidden className="tape tape-sm -bottom-2 right-2 z-10 -rotate-[28deg] lg:right-16" />
@@ -219,13 +219,13 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                         </Float>
 
 
-                        <div className="banner-visual relative z-10 mb-2 w-[78%] max-w-[270px] justify-self-end lg:mb-0 lg:w-full lg:self-end lg:translate-y-12">
-                            {snowing && (
+                        <div className="banner-visual relative z-10 mb-2 w-[72%] max-w-[230px] justify-self-center sm:w-[78%] sm:max-w-[270px] lg:mb-0 lg:w-full lg:self-end lg:justify-self-end lg:translate-y-12">
+                            {snowVisible && (
                                 <span aria-hidden="true" className="banner-snow-ground">
                                     <span /><span /><span />
                                 </span>
                             )}
-                            {snowing && (
+                            {snowVisible && (
                                 <span aria-hidden="true" className="banner-snow-tree">
                                     <span className="banner-tree-star" />
                                     <span className="banner-tree-crown">
@@ -256,7 +256,7 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                                         <span aria-hidden className="aframe-edge right-0" />
                                         <span aria-hidden className="aframe-handle" />
                                         <div className="aframe-board">
-                                            <div className="chalk relative flex aspect-[2/3] flex-col items-center overflow-hidden px-[10%] pb-[10%] pt-[8%] text-center sm:aspect-[10/13] lg:aspect-[2/3] lg:px-[7%] lg:pb-[7%] lg:pt-[7%] xl:aspect-[3/4]">
+                                            <div className="chalk relative flex aspect-[2/3] min-h-[17rem] flex-col items-center overflow-hidden px-[10%] pb-[10%] pt-[8%] text-center sm:aspect-[10/13] lg:aspect-[2/3] lg:min-h-[18rem] lg:px-[7%] lg:pb-[7%] lg:pt-[7%] xl:aspect-[3/4]">
                                                 <p className="chalk-text relative m-0 text-[0.62rem] uppercase tracking-[0.28em] opacity-70">Brewed to order · Sold to take home</p>
                                                 <ChalkLine className="relative mt-1.5 w-2/3 opacity-60" />
                                                 <div className="relative mt-[4%] flex items-center gap-1 sm:gap-3" role="group" aria-label="What we do">

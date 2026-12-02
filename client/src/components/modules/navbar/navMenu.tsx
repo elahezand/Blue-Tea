@@ -54,6 +54,10 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
     }, [open])
 
     const closeMenu = () => setOpen(false)
+    const dismissMenu = () => {
+        closeMenu()
+        menuButton.current?.focus()
+    }
 
     const active = (href: string) =>
         href === "/" ? pathname === "/" : pathname.startsWith(href)
@@ -118,7 +122,11 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
                 </button>
             </div>
 
-                <div id="mobile-nav" hidden={!open} className="absolute inset-x-0 top-full z-40 h-[calc(100dvh-var(--header-height))] overflow-y-auto overscroll-contain bg-canvas py-6 lg:hidden">
+                <div id="mobile-nav" hidden={!open}
+                    onClick={(event) => {
+                        if (event.target instanceof Element && !event.target.closest("a, button")) dismissMenu()
+                    }}
+                    className="fixed inset-x-0 top-[var(--header-height)] bottom-0 z-40 overflow-y-auto overscroll-contain bg-canvas pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:hidden">
                     <nav aria-label="Mobile navigation" className="container flex flex-col">
                         <Link href="/#reservation" onClick={closeMenu} className="btn btn-primary mb-4 min-h-12">Book a table</Link>
                         {links.map((l) => (

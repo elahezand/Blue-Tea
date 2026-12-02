@@ -38,7 +38,7 @@ export default function MenuTabs({ groups }: { groups: MenuGroup[] }) {
     return (
         <div className="cafe-menu-board overflow-hidden">
             <div className="container grid items-start gap-5 !px-4 py-6 sm:gap-8 sm:!px-7 sm:py-8 lg:!max-w-[1560px] lg:grid-cols-[clamp(11rem,17vw,16rem)_minmax(0,1fr)] lg:gap-6 lg:!pl-4 lg:!pr-8 lg:py-10">
-                <div role="tablist" aria-label="Menu categories" className="flex min-w-0 flex-wrap gap-2 lg:flex-col lg:flex-nowrap">
+                <div role="tablist" aria-label="Menu categories" className="grid min-w-0 grid-cols-3 gap-2 lg:flex lg:flex-col">
                     {groups.map((category, index) => {
                         const selected = category.id === group.id
                         return (
@@ -52,9 +52,9 @@ export default function MenuTabs({ groups }: { groups: MenuGroup[] }) {
                                 tabIndex={selected ? 0 : -1}
                                 onClick={() => select(category.id)}
                                 onKeyDown={(event) => moveTab(event, index)}
-                                className={`flex min-h-11 max-w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-solid px-3 py-1 text-left transition-colors focus-visible:!outline-[var(--menu-accent)] sm:px-4 ${selected ? "border-[var(--menu-accent)]/50 bg-[var(--menu-accent)]/12 text-[var(--menu-accent)]" : "border-transparent text-[var(--menu-muted)] hover:bg-[var(--menu-ink)]/7 hover:text-[var(--menu-ink)]"}`}
+                                className={`flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-3 rounded-lg border border-solid px-1 py-1 text-center transition-colors focus-visible:!outline-[var(--menu-accent)] sm:px-3 lg:justify-between lg:px-4 lg:text-left ${selected ? "border-[var(--menu-accent)]/50 bg-[var(--menu-accent)]/12 text-[var(--menu-accent)]" : "border-transparent text-[var(--menu-muted)] hover:bg-[var(--menu-ink)]/7 hover:text-[var(--menu-ink)]"}`}
                             >
-                                <span className="script text-xl leading-tight sm:text-2xl">{category.name}</span>
+                                <span className="script min-w-0 text-lg leading-tight sm:text-2xl">{category.name}</span>
                                 <span className="hidden text-xs tabular-nums opacity-75 lg:inline">{category.items.length}</span>
                             </button>
                         )

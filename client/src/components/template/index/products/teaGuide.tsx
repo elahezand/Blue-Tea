@@ -15,7 +15,7 @@ const caffeineOptions = [
 ] as const
 type CaffeineFilter = (typeof caffeineOptions)[number]["value"]
 const filterButton = (selected: boolean) =>
-    `btn !px-4 ${selected ? "btn-primary" : "btn-outline-light !border-[var(--tea-guide-text)]/30 !text-[var(--tea-guide-text)]"}`
+    `btn min-w-0 !whitespace-normal !px-1 text-center !text-xs !leading-tight sm:!px-3 sm:!text-sm ${selected ? "btn-primary" : "btn-outline-light !border-[var(--tea-guide-text)]/30 !text-[var(--tea-guide-text)]"}`
 
 export interface TeaChoice {
     label: string
@@ -53,7 +53,7 @@ export default function TeaGuide({ choices }: { choices: TeaChoice[] }) {
 
                         <fieldset className="m-0 min-w-0 border-0 p-0">
                             <legend className="mb-2 px-0 text-sm font-semibold text-[var(--tea-guide-text)]">Flavor</legend>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="grid grid-cols-3 gap-2">
                                 {choices.map(({ label }) => (
                                     <button
                                         key={label}
@@ -69,7 +69,7 @@ export default function TeaGuide({ choices }: { choices: TeaChoice[] }) {
                         </fieldset>
                         <fieldset className="m-0 mt-4 min-w-0 border-0 p-0">
                             <legend className="mb-2 px-0 text-sm font-semibold text-[var(--tea-guide-text)]">Caffeine</legend>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="grid grid-cols-3 gap-2">
                                 {caffeineOptions.map(({ value, label }) => (
                                     <button key={value} type="button" aria-pressed={caffeine === value} onClick={() => setCaffeine(value)} className={filterButton(caffeine === value)}>
                                         {label}
