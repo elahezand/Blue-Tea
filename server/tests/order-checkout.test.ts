@@ -337,6 +337,8 @@ test("checkout, reservation, crash recovery, and payment reconciliation", { skip
                 paymentMode = "verify"
                 const callback = await request(`/orders/verify?orderId=${id}&Authority=${data.order.payment.authority}&Status=OK`)
                 assert.equal(callback.status, 302)
+                assert.ok(callback.headers.get("x-payment-callback-id"))
+                assert.equal(callback.headers.get("cache-control"), "no-store")
                 assert.equal(new URL(callback.headers.get("location")!).pathname, "/checkout/result")
                 assert.equal(new URL(callback.headers.get("location")!).searchParams.get("orderId"), id)
                 const order = await request(`/orders/me/${id}`)

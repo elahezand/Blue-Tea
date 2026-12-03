@@ -12,7 +12,7 @@ import { cancelItemSchema, cancelOrderSchema, createOrderSchema, deliveryEstimat
 const router = Router()
 const admin = [auth, requireRole("ADMIN")]
 
-router.get(["/verify", "/payment/callback"], validate({ query: paymentCallbackQuery }), publicOrder.paymentCallback)
+router.get(["/verify", "/payment/callback"], publicOrder.tracePaymentCallback, validate({ query: paymentCallbackQuery }), publicOrder.paymentCallback)
 
 router.post("/checkout", auth, rateLimit({ name: "create-order", max: 10, windowSec: 600, key: byUser }), validate({ body: createOrderSchema }), user.checkout)
 router.get(["/me", "/my"], auth, validate({ query: listQuery }), user.getMyOrders)
