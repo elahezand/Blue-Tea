@@ -36,7 +36,7 @@ export const formatPrice = (value: number): string => priceFormat.format(value |
 
 export const BASE_GRAMS = 100
 
-export const DEFAULT_GRAMS = [50, 100, 250, 500, 1000]
+export const DEFAULT_GRAMS = [BASE_GRAMS]
 
 export const parseVariants = (v: string | string[] | null | undefined): number[] => {
     const list = Array.isArray(v) ? v : String(v || "").split(/[,;\n]/)

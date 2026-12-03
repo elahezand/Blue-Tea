@@ -1,7 +1,9 @@
 "use client"
 import Link from "next/link"
-import { MdOutlineShoppingBag, MdOutlineEventAvailable, MdOutlineForum, MdFavoriteBorder, MdOutlineSupportAgent } from "react-icons/md"
+import { MdOutlineShoppingBag, MdOutlineEventAvailable, MdOutlineForum, MdFavoriteBorder, MdOutlineSupportAgent, MdOutlineAccountBalanceWallet } from "react-icons/md"
 import { useGetMyDashboard } from "@/services/dashboard.service"
+import { useGetMyWallet } from "@/services/order.service"
+import { formatPrice } from "@/utils/helper"
 
 const LINKS = [
     { icon: MdOutlineShoppingBag, title: "Orders", text: "Track what you ordered", href: "/account/orders" },
@@ -26,6 +28,7 @@ function Stat({ label, value, sub, href }: { label: string; value?: number; sub:
 
 export default function IndexClient() {
     const { data } = useGetMyDashboard()
+    const { data: wallet, isError: walletError } = useGetMyWallet(true)
     const next = data?.nextReservation
 
     return (
@@ -33,9 +36,18 @@ export default function IndexClient() {
             <p className="script m-0 text-2xl text-[var(--script)]">Welcome back</p>
             <h2 className="mb-6 mt-1 text-2xl" style={{ color: "var(--head)" }}>What would you like to do?</h2>
 
-            <div className="mb-8 grid gap-4 sm:grid-cols-3">
+            <div className="mb-8 grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                 <Stat label="Orders" value={data?.orders.total} sub={`${data?.orders.active ?? 0} on the way`} href="/account/orders" />
                 <Stat label="Tickets" value={data?.tickets.total} sub={`${data?.tickets.open ?? 0} open`} href="/account/tickets" />
+                <div className="flex flex-col gap-1 rounded-2xl border border-solid border-line bg-surface p-5">
+                    <span className="flex items-center gap-2 text-sm text-muted">
+                        <MdOutlineAccountBalanceWallet className="text-link" aria-hidden /> Wallet
+                    </span>
+                    <span className="font-display text-3xl leading-none text-fg" role="status">
+                        {wallet ? formatPrice(wallet.balanceCents / 100) : "–"}
+                    </span>
+                    <span className="text-xs text-muted">{walletError ? "Balance unavailable" : "Available at checkout"}</span>
+                </div>
                 <Link href={next ? "/account/reservations" : "/#reservation"} className="board flex flex-col gap-1 !rounded-2xl p-5">
                     <span className="text-sm text-cream-ink/70">Next table</span>
                     {next ? (

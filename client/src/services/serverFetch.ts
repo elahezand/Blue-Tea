@@ -1,6 +1,6 @@
 import { toApiError } from "@/utils/apiError"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:4000/api"
 
 interface ServerFetchOptions {
     endpoint: string
@@ -13,7 +13,7 @@ export default async function serverFetch<T>({ endpoint, cacheKey, revalidateTim
     try {
         res = await fetch(`${API_URL}${endpoint}`, {
             headers: { Accept: "application/json" },
-            ...(cacheKey
+            ...(cacheKey && process.env.NODE_ENV === "production"
                 ? { next: { revalidate: revalidateTime, tags: [cacheKey] } }
                 : { cache: "no-store" as const }),
         })
