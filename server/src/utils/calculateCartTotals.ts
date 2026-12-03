@@ -1,6 +1,7 @@
 import type { ClientSession, Types } from "mongoose"
 import Discount from "../models/Discount.js"
 import Product from "../models/Product.js"
+import { productPackSizes } from "./productPackSizes.js"
 
 export const cents = (value: number) => Math.round(value * 100)
 
@@ -60,7 +61,7 @@ export async function calculateCartTotals(
         const productId = String(line.product)
         const product = products.find(p => p._id.equals(line.product))
 
-        if (!product?.isAvailable || !product.variants.some(v => v.grams === line.grams)) {
+        if (!product?.isAvailable || !productPackSizes(product.variants).includes(line.grams)) {
             issues.push({ code: "line_unavailable", message: "This product or pack size is no longer available", productId })
             continue
         }

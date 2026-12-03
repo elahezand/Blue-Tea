@@ -5,6 +5,7 @@ import { changeReservedCoupon, changeReservedStock } from "../../utils/orderRese
 import { getPaymentUrl } from "../zarinpal/gateway.js"
 import { cents } from "../../utils/calculateCartTotals.js"
 import { changeWallet } from "./wallet.js"
+import { notifyAdmins, notifyUser } from "../../utils/notify.js"
 
 export const OPEN_ORDER_STATUSES = ["created", "pending"] as const
 const AUTO_COMPLETE_DAYS = Number(process.env.ORDER_AUTO_COMPLETE_DAYS ?? 7)
@@ -16,6 +17,10 @@ export function completionDate(shippedAt: Date, expectedDeliveryAt?: Date | null
 }
 
 export const orderEvent = (status: IOrder["status"], by: Actor, at = new Date(), note?: string) => ({ status, by, at, note })
+
+export function notifyOrderCustomer(order: Pick<IOrder, "user" | "orderNumber"> & { _id: Types.ObjectId }, title: string) {
+    return notifyUser(order.user, { type: "order", title, text: order.orderNumber, href: `/account/orders/${order._id}`, entityId: order._id })
+}
 
 const paymentLink = (order: IOrder) =>
     OPEN_ORDER_STATUSES.some(status => status === order.status) && order.paymentStatus === "pending" && order.gatewayState === "ready"
@@ -35,10 +40,10 @@ export function viewOrder<T extends IOrder>(order: T) {
 }
 
 export async function cancel(id: string | Types.ObjectId, by: Actor, reason?: string, user?: Types.ObjectId, verifyLease?: Date) {
-    return Order.db.transaction(async session => {
+    const result = await Order.db.transaction(async session => {
         const order = await Order.findOne({ _id: id, ...(user ? { user } : {}) }).session(session)
         if (!order) throw new AppError("Order not found", 404)
-        if (order.status === "canceled") return order.toObject()
+        if (order.status === "canceled") return { order: order.toObject(), changed: false }
 
         const now = new Date()
         if (["shipped", "delivered", "completed"].includes(order.status)) throw new AppError("This order cannot be canceled after shipping", 409)
@@ -80,8 +85,16 @@ export async function cancel(id: string | Types.ObjectId, by: Actor, reason?: st
             },
             $push: { statusHistory: orderEvent("canceled", by, now, reason) },
         }, { new: true, session }).lean()
-        return update!
+        return { order: update!, changed: true }
     })
+    if (result.changed) {
+        const order = result.order
+        await notifyOrderCustomer(order, "Order canceled")
+        if (by === "user") {
+            await notifyAdmins({ type: "order", title: "Order canceled by customer", text: order.orderNumber, href: `/p-admin/orders/${order._id}`, entityId: order._id })
+        }
+    }
+    return result.order
 }
 
 export async function findOrder(filters: FilterQuery<IOrder>, admin = false) {
@@ -101,10 +114,10 @@ export async function updateOrder(filters: FilterQuery<IOrder>, change: object, 
     return viewOrder(order)
 }
 
-export async function finalizeOrder(order: { _id: Types.ObjectId; status: IOrder["status"]; pricing: IOrder["pricing"] }, lease: Date, refId: string | null) {
+export async function finalizeOrder(order: Pick<IOrder, "status" | "pricing" | "user" | "orderNumber"> & { _id: Types.ObjectId }, lease: Date, refId: string | null) {
     const at = new Date()
     const late = order.status === "canceled"
-    await Order.updateOne({
+    const result = await Order.updateOne({
         _id: order._id, status: order.status, paymentStatus: { $in: ["pending", "failed"] },
         verifyLockedUntil: { $eq: lease, $gt: at },
     }, {
@@ -116,15 +129,18 @@ export async function finalizeOrder(order: { _id: Types.ObjectId; status: IOrder
         },
         ...(late ? {} : { $push: { statusHistory: orderEvent("processing", "system", at) } }),
     })
+    if (result.modifiedCount) await notifyOrderCustomer(order, late ? "Payment received after cancellation" : "Order payment confirmed")
 }
 
-export function completeOrder(id: string | Types.ObjectId, user?: Types.ObjectId) {
+export async function completeOrder(id: string | Types.ObjectId, user?: Types.ObjectId) {
     const now = new Date()
-    return updateOrder({
+    const order = await updateOrder({
         _id: id, status: "shipped",
         ...(user ? { user } : { paymentStatus: "paid", autoCompleteAt: { $ne: null, $lte: now } }),
     }, {
         $set: { status: "completed", deliveredAt: now, autoCompleteAt: null, ...(user ? { buyerConfirmedAt: now } : {}) },
         $push: { statusHistory: orderEvent("completed", user ? "user" : "system", now) },
     }, "Only eligible shipped orders can be marked delivered")
+    await notifyOrderCustomer(order, "Order completed")
+    return order
 }

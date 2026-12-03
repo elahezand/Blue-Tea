@@ -1,5 +1,6 @@
 import type { FilterQuery, Types } from "mongoose"
 import Notification, { type INotification, type NotificationStatus } from "../../models/Notification.js"
+import type { Role } from "../../models/User.js"
 import { AppError } from "../../utils/AppError.js"
 import { paginate } from "../../utils/paginate.js"
 
@@ -15,6 +16,11 @@ const statusFilter = (status: NotificationStatus | undefined, userId: Types.Obje
     if (status === "read") return { readBy: userId }
     return {}
 }
+
+const visibleTo = (userId: Types.ObjectId, role: Role): FilterQuery<INotification> =>
+    role === "ADMIN"
+        ? { $or: [{ user: userId }, { scope: "admin", user: null, hiddenBy: { $ne: userId } }] }
+        : { user: userId }
 
 const toView = (doc: any, userId: Types.ObjectId) => {
     const n = typeof doc.toObject === "function" ? doc.toObject() : doc
@@ -33,12 +39,13 @@ const toView = (doc: any, userId: Types.ObjectId) => {
 
 export const list = async (
     userId: Types.ObjectId,
+    role: Role,
     { limit, cursor, sort, status }: { limit?: number; cursor?: string; sort?: "latest" | "oldest"; status?: NotificationStatus }
 ) => {
     const { data, pagination } = await paginate(Notification, {
         limit,
         cursor,
-        filters: { user: userId, ...statusFilter(status, userId) },
+        filters: { ...visibleTo(userId, role), ...statusFilter(status, userId) },
         sort: SORTS[sort ?? "latest"],
         select: PUBLIC_FIELDS,
     })
@@ -46,9 +53,9 @@ export const list = async (
     return { data: data.map((n) => toView(n, userId)), pagination }
 }
 
-export const markRead = async (userId: Types.ObjectId, id: string) => {
+export const markRead = async (userId: Types.ObjectId, role: Role, id: string) => {
     const notification = await Notification.findOneAndUpdate(
-        { _id: id, user: userId },
+        { _id: id, ...visibleTo(userId, role) },
         { $addToSet: { readBy: userId } },
         { new: true }
     )
@@ -56,7 +63,12 @@ export const markRead = async (userId: Types.ObjectId, id: string) => {
     return notification
 }
 
-export const remove = async (userId: Types.ObjectId, id: string) => {
+export const remove = async (userId: Types.ObjectId, role: Role, id: string) => {
     const { deletedCount } = await Notification.deleteOne({ _id: id, user: userId })
-    if (!deletedCount) throw new AppError("Notification not found", 404)
+    if (deletedCount) return
+    if (role === "ADMIN") {
+        const result = await Notification.updateOne({ _id: id, scope: "admin", user: null }, { $addToSet: { hiddenBy: userId } })
+        if (result.matchedCount) return
+    }
+    throw new AppError("Notification not found", 404)
 }

@@ -5,7 +5,7 @@ import { AppError } from "../../utils/AppError.js"
 import { buildListQuery } from "../../utils/buildListQuery.js"
 import { paginate } from "../../utils/paginate.js"
 import * as gateway from "../zarinpal/gateway.js"
-import { cancel, completionDate, findOrder, orderEvent, updateOrder, viewOrder } from "./shared.js"
+import { cancel, completionDate, findOrder, notifyOrderCustomer, orderEvent, updateOrder, viewOrder } from "./shared.js"
 
 export const getAdminById = (id: string) => findOrder({ _id: id }, true)
 
@@ -29,7 +29,7 @@ export const ship = async (id: string, body: ShipOrderBody) => {
     const now = new Date()
     const expectedDeliveryAt = body.expectedDeliveryAt ? new Date(body.expectedDeliveryAt) : null
     const current = await Order.findById(id).select("expectedDeliveryAt").lean()
-    return updateOrder({ _id: id, status: { $in: ["processing", "paid"] }, paymentStatus: "paid", expectedDeliveryAt: current?.expectedDeliveryAt ?? null }, {
+    const order = await updateOrder({ _id: id, status: { $in: ["processing", "paid"] }, paymentStatus: "paid", expectedDeliveryAt: current?.expectedDeliveryAt ?? null }, {
         $set: {
             status: "shipped", shippedAt: now, trackingCode: body.trackingCode,
             autoCompleteAt: completionDate(now, expectedDeliveryAt ?? current?.expectedDeliveryAt),
@@ -37,6 +37,8 @@ export const ship = async (id: string, body: ShipOrderBody) => {
         },
         $push: { statusHistory: orderEvent("shipped", "admin", now) },
     }, "Only paid orders awaiting shipment can be shipped")
+    await notifyOrderCustomer(order, "Order shipped")
+    return order
 }
 
 export async function updateDeliveryEstimate(id: string, expectedDeliveryAt: string) {
@@ -60,9 +62,11 @@ export async function checkRefund(id: string) {
     if (result.code !== 100 || result.status?.toUpperCase() !== "REVERSED") {
         throw new AppError("The gateway has not confirmed a refund", 409)
     }
-    return updateOrder({ _id: id, status: "canceled", paymentStatus: "paid", refundStatus: "required", "payment.authority": order.payment.authority },
+    const refunded = await updateOrder({ _id: id, status: "canceled", paymentStatus: "paid", refundStatus: "required", "payment.authority": order.payment.authority },
         { $set: { paymentStatus: "refunded", refundStatus: "refunded", refundedAt: new Date() } },
         "Refund status changed. Refresh the order.")
+    await notifyOrderCustomer(refunded, "Order refund confirmed")
+    return refunded
 }
 
 export async function cancelItem(id: string, body: CancelItemBody) {

@@ -11,7 +11,7 @@ import { changeReservedCoupon, changeReservedStock } from "../../utils/orderRese
 import { paginate } from "../../utils/paginate.js"
 import { notifyAdmins } from "../../utils/notify.js"
 import * as gateway from "../zarinpal/gateway.js"
-import { cancel, completeOrder, findOrder, orderEvent, viewOrder } from "./shared.js"
+import { cancel, completeOrder, findOrder, notifyOrderCustomer, orderEvent, viewOrder } from "./shared.js"
 import { changeWallet, getWalletBalance } from "./wallet.js"
 
 const CHECKOUT_LOCK_MS = 30_000
@@ -174,7 +174,11 @@ export async function checkout(user: Types.ObjectId, body: CreateOrderBody) {
     await notifyAdmins({ type: "order", title: "New order", text: "A new order was placed", href: "/p-admin/orders/" + createdId, entityId: createdId })
 
     await startPayment(createdId)
-    return findCheckoutResult(user, idempotencyKey)
+    const result = await findCheckoutResult(user, idempotencyKey)
+    if (result?.order.isPaid && !result.order.amountRials) {
+        await notifyOrderCustomer(result.order, "Order confirmed")
+    }
+    return result
 }
 
 export async function listMine(user: Types.ObjectId, query: ListQuery) {

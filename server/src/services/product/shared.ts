@@ -1,6 +1,7 @@
 import type { FilterQuery } from "mongoose"
 import Category from "../../models/Category.js"
 import { type IProduct } from "../../models/Product.js"
+import { productPackSizes } from "../../utils/productPackSizes.js"
 
 export const SORTS: Record<string, Record<string, 1 | -1>> = {
     latest: { createdAt: -1 },
@@ -19,7 +20,7 @@ export const toPublic = ({ metadata, ...product }: ProductDoc) => ({
     brewTemp: metadata?.brewTemp,
     brewTime: metadata?.brewTime,
     brewAmount: metadata?.brewAmount,
-    variants: (product.variants ?? []).map((variant) => `${variant.grams}g`),
+    variants: productPackSizes(product.variants).map((grams) => `${grams}g`),
 })
 
 export const priceFilter = (min?: number, max?: number): FilterQuery<IProduct> => {

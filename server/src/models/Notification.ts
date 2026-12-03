@@ -20,6 +20,7 @@ export interface INotification {
     href: string
     entityId: Types.ObjectId | null
     readBy: Types.ObjectId[]
+    hiddenBy: Types.ObjectId[]
     createdAt: Date
     updatedAt: Date
 }
@@ -38,6 +39,7 @@ const notificationSchema = new Schema<INotification>({
     href: { type: String, required: true },
     entityId: { type: Schema.Types.ObjectId, default: null },
     readBy: [{ type: Schema.Types.ObjectId, ref: "User" }],
+    hiddenBy: [{ type: Schema.Types.ObjectId, ref: "User" }],
 }, { timestamps: true })
 
 notificationSchema.index({ scope: 1, user: 1, createdAt: -1 })

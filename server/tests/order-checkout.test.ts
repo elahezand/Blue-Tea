@@ -25,6 +25,7 @@ test("checkout, reservation, crash recovery, and payment reconciliation", { skip
         const { default: Cart } = await import("../src/models/Cart.js")
         const { default: Discount } = await import("../src/models/Discount.js")
         const { default: Order } = await import("../src/models/Order.js")
+        const { default: Notification } = await import("../src/models/Notification.js")
         const { default: Product } = await import("../src/models/Product.js")
         const { default: User } = await import("../src/models/User.js")
         const { getWalletBalance } = await import("../src/services/order/wallet.js")
@@ -71,6 +72,17 @@ test("checkout, reservation, crash recovery, and payment reconciliation", { skip
             if (paymentMode === "timeout") throw new Error("simulated timeout")
             return paymentMode === "verify" ? reply({ code: 100, ref_id: 12345 }) : reply({ code: -51 })
         }
+
+        await t.test("legacy pack sizes work consistently in the catalog and cart", async () => {
+            const { user, product } = await seed(false)
+            const { toPublic } = await import("../src/services/product/shared.js")
+            const cart = await import("../src/services/cart/user.js")
+            await Product.collection.updateOne({ _id: product._id }, { $set: { variants: ["100g", "0.25 kg"] } })
+            assert.deepEqual(toPublic((await Product.findById(product._id).lean())!).variants, ["100g", "250g"])
+            await cart.addItem(user, { product: String(product._id), grams: 250, quantity: 1 })
+            assert.ok((await cart.getCart(user)).items.some(item => item.grams === 250))
+            await assert.rejects(cart.addItem(user, { product: String(product._id), grams: 500, quantity: 1 }), { status: 409 })
+        })
 
         await t.test("concurrent checkout, idempotent replay and single stock/coupon reservation", async () => {
             const { user, cart, discount, product, body } = await seed()
@@ -329,8 +341,17 @@ test("checkout, reservation, crash recovery, and payment reconciliation", { skip
                 assert.equal(new URL(callback.headers.get("location")!).searchParams.get("orderId"), id)
                 const order = await request(`/orders/me/${id}`)
                 assert.equal((await order.json()).data.paymentStatus, "paid")
+                const entityId = new Types.ObjectId(id)
+                assert.equal(await Notification.countDocuments({ entityId, scope: "admin", title: "New order" }), 1)
+                await request(`/orders/verify?orderId=${id}&Authority=${data.order.payment.authority}&Status=OK`)
+                assert.equal(await Notification.countDocuments({ entityId, user, title: "Order payment confirmed" }), 1)
+                const customerNotifications = (await (await request("/notifications/me")).json()).data
+                assert.ok(customerNotifications.some((notice: { title: string }) => notice.title === "Order payment confirmed"))
+                assert.ok(!customerNotifications.some((notice: { title: string }) => notice.title === "New order"))
                 await User.updateOne({ _id: user }, { $set: { role: "ADMIN" } })
                 assert.equal((await request(`/orders/admin/${id}`)).status, 200)
+                const adminNotifications = (await (await request("/notifications/me")).json()).data
+                assert.ok(adminNotifications.some((notice: { title: string; href: string }) => notice.title === "New order" && notice.href.endsWith(id)))
             } finally {
                 axios.post = originalPost
                 redis.disconnect()

@@ -14,7 +14,8 @@ type NotificationQuery = ListQuery & { status?: NotificationStatus; sort?: "late
 
 export const getNotifications = async (req: Request<{}, any, any, NotificationQuery>, res: Response, next: NextFunction) => {
     try {
-        const { data, pagination } = await notificationServiceUser.list(getUser(req)._id, req.query)
+        const user = getUser(req)
+        const { data, pagination } = await notificationServiceUser.list(user._id, user.role, req.query)
         sendList(res, data, pagination)
     } catch (error) {
         next(error)
@@ -23,7 +24,8 @@ export const getNotifications = async (req: Request<{}, any, any, NotificationQu
 
 export const markRead = async (req: Request<{}, {}, MarkReadBody>, res: Response, next: NextFunction) => {
     try {
-        await notificationServiceUser.markRead(getUser(req)._id, req.body.id)
+        const user = getUser(req)
+        await notificationServiceUser.markRead(user._id, user.role, req.body.id)
         sendMessage(res, "Notifications marked as read")
     } catch (error) {
         next(error)
@@ -32,7 +34,8 @@ export const markRead = async (req: Request<{}, {}, MarkReadBody>, res: Response
 
 export const remove = async (req: Request<IdParams>, res: Response, next: NextFunction) => {
     try {
-        await notificationServiceUser.remove(getUser(req)._id, req.params.id)
+        const user = getUser(req)
+        await notificationServiceUser.remove(user._id, user.role, req.params.id)
         sendMessage(res, "Notification deleted successfully")
     } catch (error) {
         next(error)

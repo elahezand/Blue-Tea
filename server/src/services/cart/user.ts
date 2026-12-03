@@ -4,6 +4,7 @@ import Product from "../../models/Product.js"
 import type { AddToCartBody, SyncCartBody } from "../../schemas/cart.schema.js"
 import { AppError } from "../../utils/AppError.js"
 import { CartState, quote } from "./shared.js"
+import { productPackSizes } from "../../utils/productPackSizes.js"
 
 const MAX_LINES = 50
 
@@ -25,7 +26,7 @@ const checkStock = async (items: ICartItem[], changedProducts: Set<string>) => {
     for (const item of changed) {
         const id = String(item.product)
         const product = products.find(entry => entry._id.equals(item.product))
-        if (!product?.isAvailable || !product.variants.some(variant => variant.grams === item.grams)) {
+        if (!product?.isAvailable || !productPackSizes(product.variants).includes(item.grams)) {
             throw new AppError("This product or pack size is unavailable", 409)
         }
         const packs = (packsByProduct.get(id) ?? 0) + item.quantity

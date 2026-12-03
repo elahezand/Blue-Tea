@@ -4,15 +4,24 @@ import type { PaymentCallbackQuery } from "../../schemas/order.schema.js"
 import { verify } from "../../services/order/public.js"
 
 export const paymentCallback = async (req: Request<{}, any, any, PaymentCallbackQuery>, res: Response, next: NextFunction) => {
+    const { authority, orderId, status } = req.query
+    let redirect: URL
     try {
-        const { authority, orderId, status } = req.query
-        const order = await verify(authority, orderId)
-        const redirect = new URL("/checkout/result", CLIENT_URL)
-        const id = order?._id.toString() ?? orderId
-        if (id) redirect.searchParams.set("orderId", id)
-        if (order && status === "NOK") redirect.searchParams.set("returned", "canceled")
-        res.redirect(redirect.toString())
+        redirect = new URL("/checkout/result", CLIENT_URL.trim())
     } catch (error) {
-        next(error)
+        console.error("Payment callback: invalid CLIENT_URL")
+        return next(error)
     }
+    if (orderId) redirect.searchParams.set("orderId", orderId)
+
+    try {
+        const order = await verify(authority, orderId)
+        if (order) redirect.searchParams.set("orderId", String(order._id))
+        if (order && status === "NOK") redirect.searchParams.set("returned", "canceled")
+    } catch (error) {
+        console.error("Payment callback: verification failed", orderId, error instanceof Error ? error.name : "Unknown error")
+        if (!orderId) return next(error)
+    }
+
+    res.redirect(redirect.toString())
 }
