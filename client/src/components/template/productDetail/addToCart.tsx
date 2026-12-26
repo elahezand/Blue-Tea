@@ -11,9 +11,10 @@ interface AddToCartProps {
     name: string
     price: number
     variants?: string | string[]
+    tags?: string[]
 }
 
-export default function AddToCart({ productID, name, price, variants }: AddToCartProps) {
+export default function AddToCart({ productID, name, price, variants, tags }: AddToCartProps) {
     const presets = gramsOptions(variants)
     const weightGroup = useId()
     const [grams, setGrams] = useState(() => defaultGrams(variants))
@@ -34,12 +35,12 @@ export default function AddToCart({ productID, name, price, variants }: AddToCar
         return () => io.disconnect()
     }, [])
 
-    const add = () => addItem({ product: productID, grams, quantity: 1 })
+    const add = () => addItem({ product: productID, grams, quantity: 1 }, name, tags)
     const addToFavorites = () => toggleFavorite(productID)
 
     return (
         <>
-        <div className="rounded-2xl bg-soft/65 p-4 sm:p-5">
+        <div className="rounded-[1.5rem] border border-solid border-line bg-surface p-4 shadow-sm sm:p-6">
             <fieldset className="m-0 min-w-0 border-0 p-0">
                 <legend className="mb-1 font-display text-xl font-medium text-fg">Choose a weight</legend>
                 <p className="mb-3 text-sm text-muted">{formatPrice(price)} per {BASE_GRAMS} g</p>

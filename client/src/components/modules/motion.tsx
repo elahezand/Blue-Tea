@@ -67,6 +67,7 @@ export function Item({ children, className = "", y = 22, as = "div", ...rest }: 
 
 const SCRIPT: Record<string, string> = { Store: "Take a little home", Journal: "Fresh from the pot", About: "Our story", Contact: "Say hello" }
 interface PageHeaderProps {
+    compact?: boolean
     title: string
     intro?: string
     crumbs?: string[]
@@ -74,7 +75,7 @@ interface PageHeaderProps {
     children?: ReactNode
 }
 
-export function PageHeader({ title, intro, crumbs = [], script, children }: PageHeaderProps) {
+export function PageHeader({ compact = false, title, intro, crumbs = [], script, children }: PageHeaderProps) {
     const reduce = useReducedMotion()
     const a = (d: number) => reduce ? {} : ({
         initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 },
@@ -82,9 +83,9 @@ export function PageHeader({ title, intro, crumbs = [], script, children }: Page
     })
     const hand = script || SCRIPT[crumbs[0]]
     return (
-        <header className="page-header container mt-8 mb-4 sm:mt-10">
+        <header className={`page-header container ${compact ? "mt-5 mb-3" : "mt-8 mb-6 sm:mt-12"}`}>
             {crumbs.length > 0 && (
-                <motion.nav {...a(0)} aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
+                <motion.nav {...a(0)} aria-label="Breadcrumb" className={`text-sm text-muted ${compact ? "mb-2" : "mb-4"}`}>
                     <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
                         <li><Link href="/" className="hover:text-link">Home</Link></li>
                         {crumbs.map((c) => (
@@ -96,7 +97,7 @@ export function PageHeader({ title, intro, crumbs = [], script, children }: Page
                     </ol>
                 </motion.nav>
             )}
-            <div className="flex flex-col gap-3 border-b border-line pb-6 md:flex-row md:items-end md:justify-between md:gap-10">
+            <div className={`flex flex-col gap-3 border-b border-line md:flex-row md:items-end md:justify-between md:gap-10 ${compact ? "pb-3" : "pb-6"}`}>
                 <div className="min-w-0">
                     {hand && <motion.span {...a(0.04)} className="script mb-1 inline-block -rotate-2 text-3xl text-[var(--script)]">{hand}</motion.span>}
                     <motion.h1 {...a(0.08)} className="m-0 max-w-[26ch] text-3xl leading-tight tracking-tight text-[var(--head)] md:text-4xl lg:text-5xl">{title}</motion.h1>

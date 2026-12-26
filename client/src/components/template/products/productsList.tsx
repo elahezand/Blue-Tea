@@ -73,8 +73,8 @@ export default function ProductsList({ initialPage, initialCategory = "", catego
     const chip = (on: boolean) => `cursor-pointer whitespace-nowrap rounded-full border border-solid px-4 py-1.5 text-sm font-medium transition-colors ${on ? "border-brown bg-brown text-white-ink" : "border-line bg-surface text-fg hover:border-brown/50"}`;
 
     return (
-        <div className="container pt-4 pb-14">
-            <form onSubmit={(e) => { e.preventDefault(); setFilters({ min, max }) }} className="mb-6 flex flex-col gap-4 border-b border-line pb-6">
+        <div className="container pt-2 pb-14">
+            <form onSubmit={(e) => { e.preventDefault(); setFilters({ min, max }) }} className="shop-toolbar mb-4 flex flex-col gap-3">
                 {categories.length > 0 && (
                     <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0" role="group" aria-label="Category">
                         <button type="button" className={chip(!filters.category)} aria-pressed={!filters.category} onClick={() => setFilters({ category: "" }, true)}>All</button>
@@ -131,7 +131,7 @@ export default function ProductsList({ initialPage, initialCategory = "", catego
                 </div>
             ) : (
                 <>
-                    <p className="mb-4 text-sm text-muted" aria-live="polite">
+                    <p className="mb-2 text-sm text-muted" aria-live="polite">
                         {updating ? "Updating..." : `${products.length}${hasNextPage ? "+" : ""} ${products.length === 1 ? "product" : "products"}`}
                     </p>
 
@@ -142,10 +142,10 @@ export default function ProductsList({ initialPage, initialCategory = "", catego
                             <button type="button" onClick={reset} className="btn btn-primary">Clear filters</button>
                         </div>
                     )}
-                    <div className={`grid grid-cols-2 gap-3 transition-opacity md:grid-cols-3 lg:grid-cols-4 ${updating ? "opacity-60" : ""}`}>
+                    <div className={`grid grid-cols-2 gap-3 transition-opacity sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5 ${updating ? "opacity-60" : ""}`}>
                         {products.map((item) => (
                             <Product key={item._id} id={item._id} name={item.name} img={item.img} shortDescription={item.shortDescription}
-                                score={item.score} price={item.price} variants={item.variants} saved={savedIds.has(String(item._id))} />
+                                score={item.score} ratingCount={item.ratingCount} price={item.price} variants={item.variants} tags={item.tags} saved={savedIds.has(String(item._id))} />
                         ))}
                     </div>
 

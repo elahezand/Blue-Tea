@@ -33,27 +33,27 @@ export default function ProductView({ product, comments }: ProductViewProps) {
                 <div className="lg:sticky lg:top-24 lg:self-start">
                     <p className="script mb-1 inline-block -rotate-2 text-3xl text-[var(--script)]">Take a little home</p>
                     <h1 className="mb-2 mt-0 max-w-[26ch] text-3xl leading-tight text-[var(--head)] md:text-4xl lg:text-5xl">{product.name}</h1>
-                    {(product.origin || product.notes?.length) && (
+                    {(Boolean(product.origin) || Boolean(product.notes?.length)) && (
                         <p className="mb-4 text-sm text-muted">
                             {product.origin && <span className="font-medium text-fg">{product.origin}</span>}
                             {product.origin && product.notes?.length ? " · " : ""}
                             {product.notes?.length ? `notes of ${product.notes.join(", ")}` : ""}
                         </p>
                     )}
-                    {(product.isAvailable === false || Boolean(product.score)) && (
-                        <div className="mb-4 flex flex-wrap items-center gap-3">
-                            {product.isAvailable === false && <span className="price-tag !py-1.5">
-                                <span className="font-display text-2xl font-semibold">{formatPrice(product.price)}</span>
-                                <span className="ms-1 text-sm text-muted">/ 100 g</span>
-                            </span>}
-                            {product.score ? (
-                                <a href="#reviews" className="inline-flex items-center gap-1 text-sm text-muted hover:text-link">
-                                    <MdStar className="text-base text-[var(--lamp)]" />{product.score} / 5
-                                    {product.ratingCount ? <span>· {product.ratingCount} {product.ratingCount === 1 ? "review" : "reviews"}</span> : null}
-                                </a>
-                            ) : null}
-                        </div>
-                    )}
+                    <div className="mb-4 flex flex-wrap items-center gap-3">
+                        {product.isAvailable === false && <span className="price-tag !py-1.5">
+                            <span className="font-display text-2xl font-semibold">{formatPrice(product.price)}</span>
+                            <span className="ms-1 text-sm text-muted">/ 100 g</span>
+                        </span>}
+                        {product.ratingCount ? (
+                            <a href="#reviews" className="inline-flex items-center gap-1 text-sm text-muted hover:text-link">
+                                <MdStar className="text-base text-[var(--lamp)]" />{product.score} / 5
+                                <span>· {product.ratingCount} {product.ratingCount === 1 ? "review" : "reviews"}</span>
+                            </a>
+                        ) : (
+                            <a href="#reviews" className="text-sm text-muted hover:text-link">No reviews yet</a>
+                        )}
+                    </div>
                     {product.shortDescription && <p className="mb-5 max-w-prose leading-relaxed text-muted">{product.shortDescription}</p>}
 
                     <div>
@@ -62,7 +62,7 @@ export default function ProductView({ product, comments }: ProductViewProps) {
                                 <span className="font-medium text-fg">Out of stock for now.</span> Ask at the counter or check back soon.
                             </p>
                         ) : (
-                            <AddToCart productID={String(product._id)} name={product.name} price={product.price} variants={product.variants} />
+                            <AddToCart productID={String(product._id)} name={product.name} price={product.price} variants={product.variants} tags={product.tags} />
                         )}
                     </div>
 

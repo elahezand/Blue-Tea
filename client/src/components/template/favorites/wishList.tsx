@@ -40,7 +40,7 @@ export default function WishList() {
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {favorites.map((item) => (
                     <Product key={item._id} id={item._id} name={item.name} img={item.img}
-                        shortDescription={item.shortDescription} score={item.score} price={item.price} variants={item.variants} saved />
+                        shortDescription={item.shortDescription} score={item.score} ratingCount={item.ratingCount} price={item.price} variants={item.variants} tags={item.tags} saved />
                 ))}
             </div>
 

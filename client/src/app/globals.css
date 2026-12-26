@@ -2081,6 +2081,209 @@ body:has(.christmas-toggle[data-snow-visible="true"]) .aframe-rail::after {
 .pack-vessel-lid {
   position: relative;
   z-index: 3;
+  border-radius: 1.25rem;
+}
+
+.tea-tin {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.tea-tin .tin-lid {
+  display: block;
+  height: 0.7rem;
+  margin: 0.15rem 0.55rem 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8a6a3a, #e0c48a 45%, #8a6a3a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 2px 4px rgb(90 60 20 / 0.22);
+}
+
+.tea-tin .tin-glass {
+  position: relative;
+  isolation: isolate;
+  padding: 0.5rem 0.5rem 0.65rem;
+  border: 1.5px solid color-mix(in srgb, var(--brass) 62%, #8aa0b8);
+  border-radius: 0.55rem 0.55rem 0.7rem 0.7rem;
+  background:
+    linear-gradient(180deg, #1a3d66, var(--navy) 52%, #0c1e36),
+    linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent 16%, transparent 84%, rgb(224 189 122 / 0.16));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 9px 0 14px rgb(255 255 255 / 0.08),
+    inset -10px 0 16px rgb(0 0 0 / 0.22),
+    0 0 0 1px color-mix(in srgb, var(--brass) 28%, var(--navy)),
+    0 12px 22px -10px rgb(16 40 70 / 0.38),
+    0 3px 8px rgb(16 40 70 / 0.18);
+  color: var(--cream);
+}
+
+.tea-tin .tin-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0.35rem auto 0.45rem 0.45rem;
+  width: 0.42rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(224 189 122 / 0.06));
+  pointer-events: none;
+}
+
+.tea-tin .photo {
+  border-radius: 0.4rem;
+}
+
+.tea-tin .tin-label {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.65rem 0.15rem;
+  border: 1px dashed color-mix(in srgb, var(--brass) 62%, transparent);
+  border-radius: 0.85rem;
+  background: rgb(8 22 42 / 0.28);
+  color: var(--cream);
+}
+
+.tea-tin .tin-label :is(h3, .text-fg) {
+  color: var(--cream);
+}
+
+.tea-tin .tin-label .text-muted,
+.tea-tin .price-tag .text-muted {
+  color: color-mix(in srgb, var(--cream) 72%, var(--navy));
+}
+
+.tea-tin .price-tag {
+  background: color-mix(in srgb, var(--brass) 16%, transparent);
+  border-color: color-mix(in srgb, var(--brass) 55%, transparent);
+  color: var(--cream);
+}
+
+.tea-tin .price-tag::before {
+  background: var(--navy);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brass) 55%, transparent);
+}
+
+.tea-tin .btn-outline {
+  border-color: rgb(247 240 230 / 0.35);
+  color: var(--cream);
+}
+
+.tea-tin .btn-outline:hover {
+  border-color: rgb(247 240 230 / 0.55);
+  background: rgb(247 240 230 / 0.1);
+}
+
+.tea-tin .tin-kicker {
+  margin: 0 0 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-on-navy);
+  white-space: nowrap;
+}
+
+.cafe-receipt {
+  --receipt-paper: #fffaf1;
+  position: relative;
+  background: var(--receipt-paper);
+  color: var(--navy);
+  padding: 1.35rem 1.15rem 1.5rem;
+  box-shadow: 0 18px 36px -28px rgb(16 40 70 / 0.5);
+}
+
+.cafe-receipt::before,
+.cafe-receipt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: radial-gradient(circle at 8px 0, transparent 7px, var(--receipt-paper) 7.5px) 0 0 / 16px 10px repeat-x;
+}
+
+.cafe-receipt::before {
+  top: -9px;
+  transform: rotate(180deg);
+}
+
+.cafe-receipt::after {
+  bottom: -9px;
+}
+
+.cafe-receipt .receipt-brand {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.cafe-receipt .receipt-meta {
+  margin: 0.15rem 0 0.9rem;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--navy) 62%, white);
+}
+
+.cafe-receipt .receipt-rule {
+  border: 0;
+  border-top: 1px dashed color-mix(in srgb, var(--navy) 28%, transparent);
+  margin: 0.85rem 0;
+}
+
+.cafe-receipt ul {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+.cafe-receipt li {
+  border-color: color-mix(in srgb, var(--navy) 16%, transparent);
+}
+
+:root[data-theme="dark"] .tea-tin {
+  background: transparent;
+}
+
+:root[data-theme="dark"] .tea-tin .tin-glass {
+  border-color: color-mix(in srgb, var(--brass) 58%, transparent);
+  background:
+    linear-gradient(180deg, #1a3d66, var(--navy) 52%, #0c1e36),
+    linear-gradient(90deg, rgb(224 189 122 / 0.14), transparent 16%, transparent 84%, rgb(182 138 77 / 0.18));
+  box-shadow:
+    inset 0 1px 0 rgb(224 189 122 / 0.18),
+    inset 9px 0 16px rgb(224 189 122 / 0.08),
+    inset -10px 0 16px rgb(0 0 0 / 0.22),
+    0 0 0 1px rgb(224 189 122 / 0.22),
+    0 12px 20px -10px rgb(0 0 0 / 0.55);
+}
+
+:root[data-theme="dark"] .tea-tin .tin-label {
+  background: rgb(8 22 42 / 0.32);
+}
+
+:root[data-theme="dark"] .cafe-receipt {
+  --receipt-paper: #16233f;
+  color: var(--cream-ink);
+}
+
+:root[data-theme="dark"] .cafe-receipt .receipt-meta {
+  color: color-mix(in srgb, var(--cream-ink) 70%, transparent);
+}
+
+.shop-toolbar {
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+}
+
+.cart-summary {
+  padding: 1.5rem 1.25rem 1.6rem;
   display: block;
   height: 0.95rem;
   margin: 0 0.25rem;

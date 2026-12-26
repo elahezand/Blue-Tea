@@ -45,7 +45,7 @@ export default async function page({ searchParams }: Pick<RouteProps, "searchPar
 
     return (
         <>
-            <PageHeader
+            <PageHeader compact
                 crumbs={category ? ["Store", category.name] : ["Store"]}
                 title={category?.name || "The store"}
                 intro={INTRO} />

@@ -56,7 +56,7 @@ export const gramsOptions = (variants?: string | string[] | null): number[] => {
 
 export const defaultGrams = (variants?: string | string[] | null): number => {
     const options = gramsOptions(variants)
-    return options.find((g) => g >= 250) || options[options.length - 1]
+    return options.find((g) => g === BASE_GRAMS) || options.find((g) => g >= BASE_GRAMS) || options[0]
 }
 
 export const packPrice = (price: number, grams: number): number => Math.round((price * grams) / BASE_GRAMS * 100) / 100
