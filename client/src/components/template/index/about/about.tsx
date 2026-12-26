@@ -6,7 +6,7 @@ import { Float, Parallax, Stagger, Item, MotionDiv, SectionHeader } from '@/comp
 
 const features = [
   { Icon: LuCoffee, label: "Quality coffee" },
-  { Icon: LuStore, label: "Our branches" },
+  { Icon: LuStore, label: "The café shop" },
   { Icon: LuTruck, label: "Free delivery" },
 ]
 const photoSizes = "(min-width: 1344px) 704px, (min-width: 1024px) 58vw, (min-width: 704px) 704px, 100vw"

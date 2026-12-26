@@ -22,7 +22,7 @@ export default function Pairings({ menu }: { menu: MenuSection[] }) {
     if (!pairings.length) return null
 
     return (
-        <section aria-labelledby="home-pairings-title">
+        <section className="home-pairings !pt-11 lg:!pt-14" aria-labelledby="home-pairings-title">
             <div className="container grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div className="min-w-0">
                     <SectionHeader

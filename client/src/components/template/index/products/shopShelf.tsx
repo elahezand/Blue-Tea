@@ -59,7 +59,7 @@ export default function ShopShelf({ initialPage, categories = [] }: { initialPag
                         {list.map((item, index) => (
                             <Item key={item._id || index} y={16}>
                                 <Product id={item._id} name={item.name} img={item.img}
-                                    shortDescription={item.shortDescription} score={item.score} price={item.price} variants={item.variants}
+                                    shortDescription={item.shortDescription} score={item.score} ratingCount={item.ratingCount} price={item.price} variants={item.variants} tags={item.tags}
                                     saved={savedIds.has(String(item._id))} />
                             </Item>
                         ))}

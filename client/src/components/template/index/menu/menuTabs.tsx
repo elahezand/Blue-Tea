@@ -77,10 +77,10 @@ export default function MenuTabs({ groups }: { groups: MenuGroup[] }) {
                         className="m-0 list-none p-0"
                     >
                         {group.items.map((item) => (
-                            <li key={item.id} onMouseEnter={() => setPreview(item.img || null)} className="flex items-start gap-3 border-0 border-b border-solid border-[var(--menu-rule)] py-3.5 last:border-b-0 first:pt-0 sm:items-center sm:gap-4">
+                            <li key={item.id} onMouseEnter={() => setPreview(item.img || null)} className="flex items-start gap-3 border-0 border-b border-solid border-[var(--menu-rule)] py-3.5 first:pt-0 sm:items-center sm:gap-4">
                                 {item.img && (
                                     <span className="relative size-12 shrink-0 overflow-hidden rounded-lg sm:size-14 lg:hidden">
-                                        <img src={item.img} alt="" loading="lazy" className="no-tint size-full object-cover" />
+                                        <img src={item.img} alt="" loading="lazy" className="no-tint size-full object-cover" onError={(event) => { event.currentTarget.style.display = "none" }} />
                                     </span>
                                 )}
                                 <div className="min-w-0 flex-1">

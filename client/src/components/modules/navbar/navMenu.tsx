@@ -101,7 +101,7 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
                 <Link href="/#reservation" className="btn btn-outline-light btn-sm hidden sm:inline-flex">
                     <span className="xl:hidden">Book</span><span className="hidden xl:inline">Book a table</span>
                 </Link>
-                <Link href="/favorites" aria-label={favoriteCount ? `Favorites, ${favoriteCount} items` : "Favorites"} className="relative flex size-10 items-center justify-center rounded-full text-cream-ink hover:bg-white/10">
+                <Link href="/favorites" aria-label={favoriteCount ? `Favorites, ${favoriteCount} items` : "Favorites"} className="relative hidden size-10 items-center justify-center rounded-full text-cream-ink hover:bg-white/10 sm:flex">
                     <MdFavoriteBorder size={22} aria-hidden />
                     {favoriteCount > 0 && (
                         <span aria-hidden="true" className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-[var(--cream)] px-1 text-center text-[11px] leading-[18px] font-semibold text-[var(--navy)]">{favoriteCount}</span>
@@ -140,6 +140,7 @@ export default function NavMenu({ categories = [] }: NavMenuProps) {
                                 ))}
                             </div>
                         )}
+                        <Link href="/favorites" onClick={closeMenu} className="mt-3 block rounded-full px-4 py-3 text-base font-medium text-fg hover:bg-soft hover:text-link">Favorites</Link>
                         {isLoggedIn ? (
                             <Link href="/account" onClick={closeMenu} className="btn btn-outline mt-3 min-h-11">{user?.name || "My account"}</Link>
                         ) : (

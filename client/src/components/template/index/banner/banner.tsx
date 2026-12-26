@@ -189,14 +189,14 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                         <motion.p {...m(2)} className="mb-7 max-w-md text-base leading-relaxed text-muted sm:text-lg">
                             A café for slow-brewed tea, coffee and fresh pastries. Bring your favorite leaves home from the shop.
                         </motion.p>
-                        <motion.div {...m(3)} className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-1">
+                        <motion.div {...m(3)} className="mb-5 flex flex-wrap items-center gap-2.5">
                             <Link href="/#reservation" className="btn btn-primary min-h-13 !px-7 !text-base">Book a table</Link>
-                            <Link href="/#menu" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-fg">View menu</Link>
-                            <Link href="/products" className="inline-flex min-h-11 items-center text-sm font-medium text-link underline underline-offset-4 hover:text-fg">Shop online</Link>
+                            <Link href="/#menu" className="btn btn-outline min-h-12">View menu</Link>
+                            <Link href="/products" className="btn btn-outline min-h-12">Shop online</Link>
                         </motion.div>
                         <motion.p {...m(4)} className="m-0 inline-flex items-center gap-2.5 text-sm text-muted">
                             <span className={`size-2 rounded-full ${status ? (status.open ? "bg-[var(--green)]" : "bg-muted") : "bg-line"}`} aria-hidden />
-                            <span className="min-h-5">{status ? status.text : SHOP.address.split(",").slice(0, 2).join(",")}</span>
+                            <span className="min-h-5">{status ? status.text : SHOP.hours[0]?.time}</span>
                         </motion.p>
                     </div>
 
@@ -219,7 +219,7 @@ export default function Banner({ menu = [] }: { menu?: MenuSection[] }) {
                         </Float>
 
 
-                        <div className="banner-visual relative z-10 mb-2 w-[72%] max-w-[230px] justify-self-center sm:w-[78%] sm:max-w-[270px] lg:mb-0 lg:w-full lg:self-end lg:justify-self-end lg:translate-y-12">
+                        <div className={`banner-visual relative z-10 mb-2 w-[72%] max-w-[230px] sm:w-[78%] sm:max-w-[270px] lg:mb-0 lg:w-full lg:self-end lg:justify-self-end lg:translate-y-12 ${snowVisible ? "justify-self-center" : "justify-self-end"}`}>
                             {snowVisible && (
                                 <span aria-hidden="true" className="banner-snow-ground">
                                     <span /><span /><span />

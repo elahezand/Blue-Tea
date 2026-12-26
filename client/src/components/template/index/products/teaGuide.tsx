@@ -15,7 +15,7 @@ const caffeineOptions = [
 ] as const
 type CaffeineFilter = (typeof caffeineOptions)[number]["value"]
 const filterButton = (selected: boolean) =>
-    `btn min-w-0 !whitespace-normal !px-1 text-center !text-xs !leading-tight sm:!px-3 sm:!text-sm ${selected ? "btn-primary" : "btn-outline-light !border-[var(--tea-guide-text)]/30 !text-[var(--tea-guide-text)]"}`
+    `btn min-w-0 !whitespace-normal !px-1 text-center !text-xs !leading-tight sm:!px-3 sm:!text-sm ${selected ? "btn-primary" : "btn-outline !border-[var(--tea-guide-text)]/25 !text-[var(--tea-guide-text)]"}`
 
 export interface TeaChoice {
     label: string
@@ -34,7 +34,7 @@ export default function TeaGuide({ choices }: { choices: TeaChoice[] }) {
     return (
         <section
             aria-labelledby="home-tea-guide-title"
-            className="tea-guide bg-[var(--tea-guide-bg)] !py-8 text-[var(--tea-guide-text)] [&_h2]:text-[var(--tea-guide-title)] lg:!py-10"
+            className="tea-guide bg-[var(--tea-guide-bg)] !pt-6 !pb-6 text-[var(--tea-guide-text)] [&_h2]:text-[var(--tea-guide-title)] lg:!pt-7 lg:!pb-8"
         >
             <div className="container">
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-12">
@@ -79,7 +79,7 @@ export default function TeaGuide({ choices }: { choices: TeaChoice[] }) {
                         </fieldset>
                     </div>
 
-                    <ul aria-live="polite" className="m-0 list-none divide-y divide-[var(--tea-guide-text)]/15 rounded-2xl bg-[var(--tea-guide-text)]/6 px-4 sm:px-5">
+                    <ul aria-live="polite" className="m-0 list-none divide-y divide-[var(--tea-guide-line)] rounded-2xl border border-[var(--tea-guide-line)] bg-[var(--tea-guide-card)] px-4 sm:px-5">
                         {!teas.length && <li className="py-4 text-sm text-[var(--tea-guide-muted)]">No in-stock teas match both filters. Try another flavor or caffeine level.</li>}
                         {teas.map(({ product, note }, index) => (
                             <motion.li
@@ -94,12 +94,12 @@ export default function TeaGuide({ choices }: { choices: TeaChoice[] }) {
                                     className="group flex min-h-18 items-center justify-between gap-4 py-3.5"
                                 >
                                     <div className="min-w-0">
-                                        <h3 className="m-0 text-lg text-[var(--tea-guide-title)] transition-colors group-hover:text-[var(--script-on-navy)] sm:text-xl">
+                                        <h3 className="m-0 text-lg text-[var(--tea-guide-title)] transition-colors group-hover:text-[var(--tea-guide-accent)] sm:text-xl">
                                             {product.name}
                                         </h3>
                                         {note && <p className="m-0 mt-1 text-sm leading-relaxed text-[var(--tea-guide-muted)]">{note}</p>}
                                     </div>
-                                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--tea-guide-text)]/25 text-[var(--script-on-navy)] transition-colors group-hover:bg-[var(--tea-guide-selected)] group-hover:text-[var(--tea-guide-selected-ink)]">
+                                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--tea-guide-text)]/25 text-[var(--tea-guide-accent)] transition-colors group-hover:bg-[var(--tea-guide-selected)] group-hover:text-[var(--tea-guide-selected-ink)]">
                                         <MdArrowForward className="size-4" />
                                     </span>
                                 </Link>

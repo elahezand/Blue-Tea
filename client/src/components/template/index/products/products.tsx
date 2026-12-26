@@ -12,7 +12,7 @@ interface ProductsProps {
 export default function Products({ initialPage, categories = [] }: ProductsProps) {
     if (!initialPage?.data.length) return null
     return (
-        <section className="!pt-10 lg:!pt-16">
+        <section className="!pt-6 !pb-7 lg:!pt-8 lg:!pb-10">
             <div className="container">
                 <SectionHeader script="Take a little home" title="From the shop" />
                 <ShopShelf initialPage={initialPage} categories={categories} />

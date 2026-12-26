@@ -20,13 +20,13 @@ export default function Menu({ sections }: { sections: MenuSection[] }) {
         }))
 
     return (
-        <section id="menu" tabIndex={-1} className="scroll-mt-16 bg-canvas !pt-8 !pb-8 sm:!pt-10 sm:!pb-10 lg:!pt-14 lg:!pb-12">
+        <section id="menu" tabIndex={-1} className="scroll-mt-16 bg-canvas !pt-10 !pb-0 sm:!pt-12 lg:!pt-16">
             <div className="container">
                 <SectionHeader
                     script="Brewed to order"
                     title="Today’s menu"
                     text="Ask at the counter what is fresh from the oven."
-                    className="mb-8 sm:mb-12"
+                    className="mb-6 sm:mb-8"
                 />
             </div>
             {groups.length ? <MenuTabs groups={groups} /> : (
