@@ -36,9 +36,10 @@ export default function page() {
                                 <span className="script text-3xl text-[var(--script-on-navy)]">Come say hi</span>
                                 <h2 className="mb-5 mt-1 text-2xl font-semibold" style={{ color: "var(--cream-ink)" }}>Visit or call</h2>
                                 <address className="m-0 flex flex-col gap-4 text-sm not-italic text-cream-ink [overflow-wrap:anywhere] [&_a]:min-w-0">
-                                    <div className={row}><MdOutlineLocationOn className={icon} /><span>{SHOP.address} <a className="ms-1 font-medium text-[var(--lamp)] underline underline-offset-4" target="_blank" rel="noreferrer" href={SHOP_DIRECTIONS_URL}>Get directions</a></span></div>
-                                    <div className={row}><MdOutlinePhone className={icon} /><a href={SHOP.phoneHref} className="hover:text-[var(--lamp)]">{SHOP.phone}</a></div>
-                                    <div className={row}><MdOutlineMail className={icon} /><a href={`mailto:${SHOP.email}`} className="hover:text-[var(--lamp)]">{SHOP.email}</a></div>
+                                    {SHOP.address && <div className={row}><MdOutlineLocationOn className={icon} /><span>{SHOP.address} {SHOP_DIRECTIONS_URL && <a className="ms-1 font-medium text-[var(--lamp)] underline underline-offset-4" target="_blank" rel="noreferrer" href={SHOP_DIRECTIONS_URL}>Get directions</a>}</span></div>}
+                                    {SHOP.phone && SHOP.phoneHref && <div className={row}><MdOutlinePhone className={icon} /><a href={SHOP.phoneHref} className="hover:text-[var(--lamp)]">{SHOP.phone}</a></div>}
+                                    {SHOP.email && <div className={row}><MdOutlineMail className={icon} /><a href={`mailto:${SHOP.email}`} className="hover:text-[var(--lamp)]">{SHOP.email}</a></div>}
+                                    {!SHOP.address && !SHOP.phone && !SHOP.email && <p className="m-0 text-sm text-cream-ink/85">Send a message with the form and we will reply within a day.</p>}
                                 </address>
                                 <h3 className="mb-2 mt-auto flex items-center gap-2 pt-8 text-base font-semibold" style={{ color: "var(--cream-ink)" }}><MdOutlineAccessTime className="text-[var(--lamp)]" />Opening hours</h3>
                                 <ul className="m-0 list-none p-0 text-sm text-cream-ink">

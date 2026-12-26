@@ -24,8 +24,8 @@ export default function Footer() {
                     </div>
                     <div>
                         <h2 className="mb-2 text-xl text-cream-ink">Visit us</h2>
-                        <address className="m-0 text-sm not-italic text-cream-ink/85">{SHOP.address}</address>
-                        <a href={SHOP_DIRECTIONS_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center text-sm font-medium text-cream-ink underline underline-offset-4 hover:text-cream-ink">Get directions</a>
+                        {SHOP.address ? <address className="m-0 text-sm not-italic text-cream-ink/85">{SHOP.address}</address> : <p className="m-0 text-sm text-cream-ink/85">Write to us for visit details.</p>}
+                        {SHOP_DIRECTIONS_URL ? <a href={SHOP_DIRECTIONS_URL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center text-sm font-medium text-cream-ink underline underline-offset-4 hover:text-cream-ink">Get directions</a> : <Link href="/contact-us" className="inline-flex min-h-10 items-center text-sm font-medium text-cream-ink underline underline-offset-4 hover:text-cream-ink">Contact the café</Link>}
                         <dl aria-label="Opening hours" className="m-0 mt-2 max-w-xs divide-y divide-white/15 border-y border-white/15 text-sm text-cream-ink/85">
                             {SHOP.hours.map(({ days, time }) => (
                                 <div key={days} className="flex justify-between gap-3 py-1.5">
@@ -48,7 +48,7 @@ export default function Footer() {
                 </div>
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/15 pt-3 text-sm text-cream-ink/75">
                     <span>© {new Date().getFullYear()} Blue Tea</span>
-                    <a href={SHOP.phoneHref} className="inline-flex min-h-10 items-center hover:text-cream-ink">{SHOP.phone}</a>
+                    {SHOP.phone && SHOP.phoneHref ? <a href={SHOP.phoneHref} className="inline-flex min-h-10 items-center hover:text-cream-ink">{SHOP.phone}</a> : <Link href="/contact-us" className="inline-flex min-h-10 items-center hover:text-cream-ink">Contact</Link>}
                 </div>
             </div>
         </footer>

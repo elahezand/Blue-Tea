@@ -1,9 +1,9 @@
 export const SHOP = {
     name: "Blue Tea",
-    address: "123 Example Street, Your City, 00000",
-    phone: "+1 555 010 0000",
-    phoneHref: "tel:+15550100000",
-    email: "hello@example.com",
+    address: "",
+    phone: "",
+    phoneHref: "",
+    email: "",
     hours: [
         { days: "Monday – Friday", time: "9:00 – 18:00" },
         { days: "Saturday", time: "11:00 – 16:30" },
@@ -11,7 +11,9 @@ export const SHOP = {
     ],
 }
 
-export const SHOP_DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.address)}`
+export const SHOP_DIRECTIONS_URL = SHOP.address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(SHOP.address)}`
+    : ""
 
 const SCHEDULE: Record<number, [number, number] | null> = { 0: null, 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: [9, 18], 6: [11, 16.5] }
 const formatTime = (hour: number) => `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.round((hour % 1) * 60)).padStart(2, "0")}`
