@@ -1,3 +1,4 @@
+import Counter from "@/components/template/index/counter/counter";
 import { Suspense } from "react";
 import { getHomeProducts } from "@/services/product.service";
 import { getCategories } from "@/services/category.service";
@@ -58,6 +59,7 @@ export default async function Home() {
             <Pairings menu={menu} />
             <Suspense fallback={null}><TeaGuideSection /></Suspense>
             <Products initialPage={products} categories={categories} />
+            <Counter />
             <Reservation />
             <About />
             <Offers />
