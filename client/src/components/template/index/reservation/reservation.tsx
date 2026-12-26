@@ -8,6 +8,7 @@ import { TableScene } from "@/components/modules/illustrations"
 import { SHOP, SHOP_DIRECTIONS_URL, openStatus, reservationLocalTime, reservationSlots } from "@/components/modules/shopInfo"
 import { MdCheckCircle, MdOutlineAccessTime, MdOutlineDirections, MdOutlinePhone } from "react-icons/md"
 import { Spinner } from "@/components/feedback/loader"
+import { useAuth } from "@/hooks/useAuth"
 import { useBookTable } from "@/services/reservation.service"
 import type { Reservation as Booking } from "@/types/reservation"
 import { applyFieldErrors } from "@/utils/apiError"
@@ -24,6 +25,7 @@ export default function Reservation() {
   const [booked, setBooked] = useState<Booking | null>(null)
   const [now] = useState(() => reservationLocalTime(new Date()))
   const isClient = useIsClient()
+  const { isLoggedIn } = useAuth()
   const status = isClient ? openStatus() : null
 
   const { register, handleSubmit, control, getValues, setValue, reset, setError, formState: { errors } } = useForm<ReservationInput>({
@@ -50,18 +52,18 @@ export default function Reservation() {
     )
 
   return (
-    <section id="reservation" aria-labelledby="reservation-title" className="scroll-mt-20 bg-canvas !py-16 lg:!py-24">
-      <div className="container !max-w-[84rem]">
+    <section id="reservation" aria-labelledby="reservation-title" className="scroll-mt-16 bg-canvas !pt-6 !pb-12 lg:!pt-8 lg:!pb-20">
+      <div className="container !max-w-[76rem]">
         <SectionHeader
           titleId="reservation-title"
           script="Saving a table?"
           title="Book a table"
           text="Choose a date and time for up to five guests."
-          className="mb-10 sm:mb-14"
+          className="mb-6 sm:mb-8"
         />
 
-        <div className="reservation-card snow-cap grid w-full overflow-hidden rounded-xl sm:rounded-2xl lg:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)]">
-          <div className="min-w-0 p-6 sm:p-10">
+        <div className="grid w-full gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)] lg:gap-8">
+          <div className="reservation-card snow-cap min-w-0 rounded-2xl p-5 sm:p-8 lg:p-9">
             {booked ? (
               <div className="flex flex-col items-center py-10 text-center" role="status">
                 <span className="mb-5 flex size-16 items-center justify-center rounded-full bg-[var(--green)]/15 text-4xl text-[var(--green)]">
@@ -69,7 +71,7 @@ export default function Reservation() {
                 </span>
                 <h3 className="mb-2 text-3xl text-fg">Reservation requested</h3>
                 <p className="mb-8 max-w-sm text-muted">
-                  Your request is waiting for confirmation from the café.
+                  Your request is waiting for confirmation from the café. We will reply by email or phone.
                 </p>
                 <dl className="mb-10 grid w-full max-w-sm grid-cols-2 gap-px overflow-hidden rounded-2xl border border-solid border-line bg-line text-start text-sm">
                   {[["Name", booked.name], ["Guests", String(booked.guests)], ["Date", booked.date], ["Time", booked.time]].map(([k, v]) => (
@@ -179,7 +181,7 @@ export default function Reservation() {
                         type="tel"
                         inputMode="tel"
                         autoComplete="tel"
-                        placeholder="+14155550123"
+                        placeholder="+989123456789"
                         maxLength={20}
                         {...register("phone")}
                         aria-invalid={!!errors.phone}
@@ -203,7 +205,7 @@ export default function Reservation() {
                 </fieldset>
 
                 <div className="flex flex-col gap-3 border-0 border-t border-solid border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="m-0 text-xs text-muted">Check your account for confirmation.</p>
+                  <p className="m-0 text-xs text-muted">{isLoggedIn ? "Check your account for confirmation." : "We will confirm by email or phone. Sign in later to see the booking in your account."}</p>
                   <button type="submit" disabled={isPending} className="btn btn-primary min-h-12 w-full sm:w-auto disabled:cursor-wait">
                     {isPending ? <Spinner label="Booking" /> : "Request reservation"}
                   </button>
@@ -214,7 +216,7 @@ export default function Reservation() {
 
           <aside
             aria-labelledby="reservation-hours"
-            className="flex min-w-0 flex-col gap-5 bg-[var(--storefront-chrome)] p-6 text-cream-ink sm:p-10"
+            className="snow-cap flex min-w-0 flex-col gap-4 rounded-2xl border border-solid border-[var(--brass)]/30 bg-[var(--storefront-chrome)] p-5 text-cream-ink sm:p-7"
           >
             <div>
               <h3 id="reservation-hours" className="mb-2 flex items-center gap-2 font-display text-xl text-cream-ink">
@@ -239,18 +241,25 @@ export default function Reservation() {
             </dl>
 
             <div className="flex flex-col gap-1 text-sm">
-              <a className="inline-flex min-h-11 items-center gap-2 font-medium text-[var(--gold-on-navy)] no-underline hover:underline" href={SHOP.phoneHref}>
-                <MdOutlinePhone aria-hidden />
-                {SHOP.phone}
-              </a>
-              <a
-                className="inline-flex min-h-11 items-center gap-2 font-medium text-[var(--gold-on-navy)] no-underline hover:underline"
-                target="_blank"
-                rel="noreferrer"
-                href={SHOP_DIRECTIONS_URL}
-              >
-                <MdOutlineDirections aria-hidden />
-                Get directions
+              {SHOP.phone && SHOP.phoneHref && (
+                <a className="inline-flex min-h-11 items-center gap-2 font-medium text-[var(--gold-on-navy)] no-underline hover:underline" href={SHOP.phoneHref}>
+                  <MdOutlinePhone aria-hidden />
+                  {SHOP.phone}
+                </a>
+              )}
+              {SHOP_DIRECTIONS_URL && (
+                <a
+                  className="inline-flex min-h-11 items-center gap-2 font-medium text-[var(--gold-on-navy)] no-underline hover:underline"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={SHOP_DIRECTIONS_URL}
+                >
+                  <MdOutlineDirections aria-hidden />
+                  Get directions
+                </a>
+              )}
+              <a href="/contact-us" className="inline-flex min-h-11 items-center gap-2 font-medium text-[var(--gold-on-navy)] no-underline hover:underline">
+                Write to the café
               </a>
             </div>
 

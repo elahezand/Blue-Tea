@@ -3,6 +3,7 @@ import toast from "react-hot-toast"
 import { useDelete, useGet, useInfiniteQuery, usePost } from "@/hooks/useApi"
 import { useAuth } from "@/hooks/useAuth"
 import { addToGuestCart, clearGuestCart } from "@/utils/guestCart"
+import { playTinPacked } from "@/utils/cafeMoments"
 import { ADMIN_PER_PAGE, ENDPOINTS } from "@/utils/constant"
 import type { ApiResponse, ListParams } from "@/types/api"
 import type { AddToCartBody, AdminCart, Cart, GuestCartItem } from "@/types/cart"
@@ -22,12 +23,11 @@ export const useGetMyCart = (enabled = true) => {
     })
 }
 
-export const useAddToCart = ({ notify = true }: { notify?: boolean } = {}) => {
+export const useAddToCart = (_options: { notify?: boolean } = {}) => {
     const queryClient = useQueryClient()
 
     return usePost<CartResponse, AddToCartBody>(ENDPOINTS.CART_ITEMS, {
         onSuccess: () => {
-            if (notify) toast.success("Added to cart")
             queryClient.invalidateQueries({ queryKey: CART_KEY })
         },
         errorFallback: "Couldn't update the cart",
@@ -101,10 +101,13 @@ export const useAddItem = () => {
     const { isLoggedIn } = useAuth()
     const { mutate, isPending } = useAddToCart()
 
-    const addItem = (item: AddToCartBody) => {
-        if (isLoggedIn) return mutate({ quantity: 1, ...item })
+    const addItem = (item: AddToCartBody, name?: string, tags?: string[]) => {
+        if (isLoggedIn) {
+            mutate({ quantity: 1, ...item }, { onSuccess: () => playTinPacked({ name, tags }) })
+            return
+        }
         addToGuestCart(item)
-        toast.success("Added to cart")
+        playTinPacked({ name, tags })
     }
 
     return { addItem, isPending }

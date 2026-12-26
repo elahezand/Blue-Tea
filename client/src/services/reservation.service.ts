@@ -20,7 +20,6 @@ export const useBookTable = (onSuccessCallback?: (booking: Reservation) => void)
 
     return usePost<ReservationResponse, ReservationInput>(ENDPOINTS.RESERVATIONS, {
         onSuccess: ({ data }) => {
-            toast.success("Reservation request sent")
             queryClient.invalidateQueries({ queryKey: RESERVATIONS_KEY })
             onSuccessCallback?.(data)
         },
