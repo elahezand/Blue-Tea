@@ -4,7 +4,7 @@ export const phoneSchema = z
     .string()
     .trim()
     .transform((value) => value.replace(/[\s().-]/g, ""))
-    .pipe(z.string().regex(/^\+[1-9]\d{6,14}$/, "Enter your number with the country code, for example +14155550123"))
+    .pipe(z.string().regex(/^\+[1-9]\d{6,14}$/, "Enter your number with the country code, for example +989123456789"))
 
 export const phoneLoginSchema = z.object({
     phone: phoneSchema,

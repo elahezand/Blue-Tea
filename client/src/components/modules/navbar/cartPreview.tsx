@@ -1,41 +1,77 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { MdClose, MdOutlineShoppingCart } from "react-icons/md"
+import { MdAdd, MdClose, MdOutlineCancel, MdOutlineShoppingCart, MdRemove } from "react-icons/md"
 import { useAuth } from "@/hooks/useAuth"
-import { useGet } from "@/hooks/useApi"
-import { useGetMyCart } from "@/services/cart.service"
-import type { ApiResponse } from "@/types/api"
-import type { GuestCartItem } from "@/types/cart"
+import { useGuestCartPricing } from "@/hooks/useGuestCartPricing"
+import { useAddToCart, useGetMyCart, useRemoveFromCart } from "@/services/cart.service"
+import type { CartItem, GuestCartItem } from "@/types/cart"
 import type { Product } from "@/types/product"
-import { ENDPOINTS } from "@/utils/constant"
-import { useGuestCartItems } from "@/utils/guestCart"
-import { formatGrams, formatPrice, isValidObjectId, packPrice } from "@/utils/helper"
+import { removeFromGuestCart, setGuestCartQuantity, useGuestCartItems } from "@/utils/guestCart"
+import { firstImage, formatGrams, formatPrice, packPrice } from "@/utils/helper"
 
-function CartRow({ name, grams, quantity, subtotal }: {
-    name: string; grams: number; quantity: number; subtotal?: number
+function CartRow({
+    name, grams, quantity, subtotal, img, href, onDecrease, onIncrease, onRemove, busy,
+}: {
+    name: string
+    grams: number
+    quantity: number
+    subtotal?: number
+    img?: string
+    href?: string
+    onDecrease?: () => void
+    onIncrease?: () => void
+    onRemove?: () => void
+    busy?: boolean
 }) {
     return (
-        <li className="flex items-center justify-between gap-3 py-3">
-            <div className="min-w-0">
-                <p className="m-0 break-words font-medium">{name}</p>
-                <p className="m-0 text-sm text-muted">{formatGrams(grams)} × {quantity}</p>
+        <li className={`flex items-start gap-3 py-3 ${busy ? "opacity-60" : ""}`}>
+            {img ? <Image width={48} height={48} src={img} className="no-tint size-12 shrink-0 rounded-lg object-cover" alt="" /> : <span className="size-12 shrink-0 rounded-lg bg-soft" />}
+            <div className="min-w-0 flex-1">
+                {href ? <Link href={href} className="m-0 block break-words font-medium text-fg hover:text-link">{name}</Link> : <p className="m-0 break-words font-medium">{name}</p>}
+                <p className="m-0 text-sm text-muted">{formatGrams(grams)}</p>
+                {(onDecrease || onIncrease) && (
+                    <div className="mt-2 flex items-center rounded-full border border-solid border-line w-fit">
+                        <button type="button" aria-label={`Decrease ${name}`} onClick={onDecrease} disabled={busy || quantity <= 1}
+                            className="flex size-8 cursor-pointer items-center justify-center rounded-full border-none bg-transparent text-fg hover:bg-soft disabled:cursor-not-allowed disabled:opacity-40"><MdRemove /></button>
+                        <span className="w-7 text-center text-sm font-medium" aria-live="polite">{quantity}</span>
+                        <button type="button" aria-label={`Increase ${name}`} onClick={onIncrease} disabled={busy}
+                            className="flex size-8 cursor-pointer items-center justify-center rounded-full border-none bg-transparent text-fg hover:bg-soft disabled:cursor-wait"><MdAdd /></button>
+                    </div>
+                )}
             </div>
-            {subtotal !== undefined && <span className="shrink-0 text-sm tabular-nums">{formatPrice(subtotal)}</span>}
+            <div className="flex shrink-0 flex-col items-end gap-2">
+                {subtotal !== undefined && <span className="text-sm tabular-nums">{formatPrice(subtotal)}</span>}
+                {onRemove && (
+                    <button type="button" aria-label={`Remove ${name}`} onClick={onRemove} disabled={busy}
+                        className="cursor-pointer border-none bg-transparent p-1 text-lg text-muted hover:text-berry disabled:cursor-wait"><MdOutlineCancel /></button>
+                )}
+            </div>
         </li>
     )
 }
 
-function GuestRow({ item }: { item: GuestCartItem }) {
-    const { data, isLoading } = useGet<ApiResponse<Product>>(`${ENDPOINTS.PRODUCTS}/${item.product}`, {}, {
-        enabled: isValidObjectId(item.product),
-        silent: true,
-    })
-    const product = data?.data
-    return <CartRow name={product?.name ?? (isLoading ? "Loading product…" : "Product unavailable")}
-        grams={item.grams} quantity={item.quantity}
-        subtotal={product ? packPrice(product.price, item.grams) * item.quantity : undefined} />
+function GuestRow({ item, product, isLoading }: { item: GuestCartItem; product?: Product; isLoading: boolean }) {
+    const name = product?.name ?? (isLoading ? "Loading product…" : "Product unavailable")
+    return <CartRow name={name} grams={item.grams} quantity={item.quantity}
+        img={firstImage(product?.img)} href={product ? `/products/${product._id}` : undefined}
+        subtotal={product ? packPrice(product.price, item.grams) * item.quantity : undefined}
+        onDecrease={() => setGuestCartQuantity(item.product, item.grams, item.quantity - 1)}
+        onIncrease={() => setGuestCartQuantity(item.product, item.grams, item.quantity + 1)}
+        onRemove={() => removeFromGuestCart(item.product, item.grams)} />
+}
+
+function LoggedInRow({ item }: { item: CartItem }) {
+    const { mutate: addItem, isPending: changing, variables } = useAddToCart({ notify: false })
+    const { mutate: removeItem, isPending: removing, variables: removingId } = useRemoveFromCart()
+    const busy = (changing && variables?.product === item.product._id && variables?.grams === item.grams) || (removing && removingId === item._id)
+    return <CartRow name={item.product.name} grams={item.grams} quantity={item.quantity} subtotal={item.subtotal}
+        img={firstImage(item.product.img)} href={`/products/${item.product._id}`} busy={busy}
+        onDecrease={() => item.quantity > 1 && addItem({ product: item.product._id, grams: item.grams, quantity: -1 })}
+        onIncrease={() => addItem({ product: item.product._id, grams: item.grams, quantity: 1 })}
+        onRemove={() => removeItem(item._id)} />
 }
 
 export default function CartPreview({ onOpen }: { onOpen: () => void }) {
@@ -45,6 +81,7 @@ export default function CartPreview({ onOpen }: { onOpen: () => void }) {
     const { isLoggedIn } = useAuth()
     const { data: cart, isPending, isError, refetch } = useGetMyCart()
     const guestItems = useGuestCartItems()
+    const { queries, totalLabel } = useGuestCartPricing(guestItems, open && !isLoggedIn)
     const count = isLoggedIn ? cart?.totalCount ?? 0 : guestItems.reduce((total, item) => total + item.quantity, 0)
 
     useEffect(() => {
@@ -100,17 +137,26 @@ export default function CartPreview({ onOpen }: { onOpen: () => void }) {
                                 {items.length > 0 ? (
                                     <ul className="my-3 list-none divide-y divide-line p-0">
                                         {isLoggedIn
-                                            ? cart?.items.map(item => <CartRow key={item._id} name={item.product.name} grams={item.grams}
-                                                quantity={item.quantity} subtotal={item.subtotal} />)
-                                            : guestItems.map((item, index) => <GuestRow key={`${item.product}:${item.grams}:${index}`} item={item} />)}
+                                            ? cart?.items.map(item => <LoggedInRow key={item._id} item={item} />)
+                                            : guestItems.map((item, index) => <GuestRow product={queries[index].data} isLoading={queries[index].isLoading} key={`${item.product}:${item.grams}:${index}`} item={item} />)}
                                     </ul>
                                 ) : (!isLoggedIn || (!isPending && !isError)) && <p className="my-4 text-sm text-muted">Your cart is empty.</p>}
                             </div>
-                            <div className="shrink-0 border-t border-line px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                            <div className="cafe-receipt mx-3 mb-3 shrink-0 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                                <p className="receipt-brand !text-lg">Blue Tea</p>
+                                <p className="receipt-meta">Till receipt</p>
                                 {isLoggedIn && cart && cart.items.length > 0 && (
                                     <p className="mt-0 mb-3 flex justify-between text-sm font-semibold">
                                         <span>Total</span><span>{formatPrice(cart.finalPrice ?? cart.totalPrice)}</span>
                                     </p>
+                                )}
+                                {!isLoggedIn && guestItems.length > 0 && (
+                                    <>
+                                        <p className="mt-0 mb-2 flex justify-between text-sm font-semibold">
+                                            <span>Total</span><span role="status">{totalLabel}</span>
+                                        </p>
+                                        <p className="mt-0 mb-3 text-sm text-muted">Sign in when you are ready to place the order.</p>
+                                    </>
                                 )}
                                 <Link href="/cart" onClick={() => setOpen(false)} className="btn btn-primary w-full">View cart</Link>
                             </div>

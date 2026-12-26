@@ -11,11 +11,14 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { checkoutSchema, type CheckoutInput } from "@/validators/order"
 import { useAddToCart, useApplyDiscount, useClearCart, useGetMyCart, useRemoveFromCart } from "@/services/cart.service"
 import { useCreateOrder, useGetMyWallet } from "@/services/order.service"
+import { useAuth } from "@/hooks/useAuth"
+import GuestCartItems from "@/components/template/cart/guestCartItems"
 import { ROUTES } from "@/utils/constant"
 import { formatGrams, formatPrice } from "@/utils/helper"
 import type { CartItem } from "@/types/cart"
 
 export default function CartItems({ checkout = false }: { checkout?: boolean }) {
+    const { isLoggedIn } = useAuth()
     const { data: cart, isLoading, refetch } = useGetMyCart()
     const items = cart?.items ?? []
 
@@ -85,6 +88,8 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
 
     const labels: Record<keyof CheckoutInput, string> = { fullName: "Full name", phone: "Phone", address: "Address", city: "City", postalCode: "Postal code (optional)" }
 
+    if (!isLoggedIn && !checkout) return <GuestCartItems />
+
     if (isLoading) return <Loader inline label="Loading your cart" />
 
     if (!items.length) {
@@ -99,10 +104,15 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
     }
 
     return (
-        <div className="container">
-            <div className={`grid grid-cols-[minmax(0,1fr)] items-start ${checkout ? "gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "gap-4"}`}>
+        <div className="container pt-3">
+            <div className={`grid items-start ${checkout ? "gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "gap-8 lg:grid-cols-[minmax(0,1fr)_20.5rem]"}`}>
                 <div className="min-w-0">
-                <ul className="m-0 list-none divide-y divide-line rounded-2xl border border-solid border-line bg-surface p-2 ps-2">
+                <div className={checkout ? "" : "cafe-receipt"}>
+                {!checkout && <>
+                    <p className="receipt-brand">Blue Tea</p>
+                    <p className="receipt-meta">Take-home order</p>
+                </>}
+                <ul className={`m-0 list-none divide-y divide-line p-0 ${checkout ? "rounded-[1.5rem] border border-solid border-line bg-surface p-2 ps-2" : ""}`}>
                     {items.map((item) => {
                         const busy = isBusy(item)
                         return (
@@ -132,7 +142,8 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
                     })}
                 </ul>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-soft/60 px-5 py-4">
+                {!checkout && <hr className="receipt-rule" />}
+                <div className={`mt-4 flex flex-wrap items-center justify-between gap-3 ${checkout ? "rounded-2xl border border-dashed border-line bg-soft/60 px-5 py-4" : ""}`}>
                     <Link href="/products" className="link-more inline-flex items-center gap-1.5"><MdArrowBack aria-hidden />Continue shopping</Link>
                     <p className="m-0 text-sm text-muted">
                         {totalCount} {totalCount === 1 ? "item" : "items"}
@@ -144,7 +155,7 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
                     </button>
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-solid border-line bg-surface px-5 py-4">
+                <div className={`mt-4 px-0 py-4 ${checkout ? "rounded-2xl border border-solid border-line bg-surface px-5" : ""}`}>
                     {cart?.discountCode ? (
                         <div className="flex items-center justify-between gap-3">
                             <p className="m-0 text-sm text-muted">Code <span className="font-semibold text-fg">{cart.discountCode}</span> · {formatPrice(discount)} off</p>
@@ -164,6 +175,7 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
                             </button>
                         </div>
                     )}
+                </div>
                 </div>
                 </div>
 
@@ -199,9 +211,14 @@ export default function CartItems({ checkout = false }: { checkout?: boolean }) 
                         {ordering ? "Placing your order..." : onlineCents > 0 ? "Confirm & Pay" : walletUsed ? "Pay with wallet" : "Confirm order"}
                     </button>
                 </form> : (
-                    <div className="self-start rounded-2xl border border-solid border-line bg-surface p-6">
-                        <p className="mb-4 flex justify-between gap-4 font-semibold text-fg"><span>Total</span><span>{payShown}</span></p>
-                        <Link href="/checkout" className="btn btn-primary">Place order</Link>
+                    <div className="cafe-receipt cart-summary self-start lg:sticky lg:top-24">
+                        <p className="receipt-brand">Blue Tea</p>
+                        <p className="receipt-meta">Till receipt</p>
+                        <p className="mb-2 flex justify-between gap-4 text-sm"><span>Items</span><span>{totalCount}</span></p>
+                        <hr className="receipt-rule" />
+                        <p className="mb-4 flex justify-between gap-4 font-display text-2xl font-semibold"><span>Total</span><span>{payShown}</span></p>
+                        <Link href="/checkout" className="btn btn-primary w-full">Place order</Link>
+                        <p className="mt-4 mb-0 text-center text-xs tracking-[0.16em] uppercase text-muted">Thank you · see you soon</p>
                     </div>
                 )}
             </div>

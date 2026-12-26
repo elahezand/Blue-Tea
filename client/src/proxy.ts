@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { AUTH_COOKIES, ROLES, ROUTES } from "@/utils/constant";
 import { decodeJwt, isJwtExpired } from "@/utils/jwt";
 
-const PROTECTED_ROUTES = [ROUTES.ACCOUNT, ROUTES.ADMIN, "/favorites", ROUTES.CART, "/checkout"];
+const PROTECTED_ROUTES = [ROUTES.ACCOUNT, ROUTES.ADMIN, "/favorites", "/checkout"];
 
 const GUEST_ROUTES = [ROUTES.LOGIN];
 

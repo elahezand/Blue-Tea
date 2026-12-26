@@ -69,13 +69,13 @@ export default function PhoneLogin() {
                 <>
                     <div className="auth-head">
                         <h1>Sign in</h1>
-                        <p>Enter your mobile number and we will text you a code. New here? The same code creates your account.</p>
+                        <p>{next === "/checkout" || next === "/cart" ? "Sign in to place your order. Your cart stays saved on this device." : "Enter your mobile number and we will text you a code. New here? The same code creates your account."}</p>
                     </div>
                     <form className="auth-form" onSubmit={phoneForm.handleSubmit(sendCode)} noValidate>
                         <div className="auth-group">
                             <div className="auth-input">
                                 <input id="login-phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr"
-                                    placeholder="+14155550123" maxLength={20} aria-invalid={!!phoneError}
+                                    placeholder="+989123456789" maxLength={20} aria-invalid={!!phoneError}
                                     aria-describedby={phoneError ? "login-phone-error" : undefined}
                                     {...phoneForm.register("phone")} />
                                 <label htmlFor="login-phone">Mobile number</label>

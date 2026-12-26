@@ -36,6 +36,22 @@ export const addToGuestCart = ({ product, grams, quantity = 1 }: Omit<GuestCartI
     save(items)
 }
 
+export const setGuestCartQuantity = (product: string, grams: number, quantity: number): void => {
+    const items = getGuestCart()
+    const same = items.find((i) => i.product === product && i.grams === grams)
+    if (!same) return
+    if (quantity < 1) {
+        save(items.filter((i) => !(i.product === product && i.grams === grams)))
+        return
+    }
+    same.quantity = quantity
+    save(items)
+}
+
+export const removeFromGuestCart = (product: string, grams: number): void => {
+    save(getGuestCart().filter((i) => !(i.product === product && i.grams === grams)))
+}
+
 export const clearGuestCart = (): void => {
     try {
         localStorage.removeItem(GUEST_CART_KEY)

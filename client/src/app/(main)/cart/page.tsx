@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function page() {
   return (
     <div className="pb-16">
-      <PageHeader crumbs={["Cart"]} script="Almost yours" title="Your cart" intro="Check your order, then add your delivery details." />
-      <div className="h-8" />
+      <PageHeader crumbs={["Cart"]} script="Almost yours" title="Your cart" intro="Check your order. Sign in when you are ready to place it." />
+      <div className="h-4" />
       <CartItems />
     </div>
   )
