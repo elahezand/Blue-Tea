@@ -8,13 +8,17 @@ Blue Tea is a full-stack website for a café and its online tea and coffee shop.
 
 ![Blue Tea homepage in dark mode with falling snow and a decorated Christmas tree beside the chalkboard](docs/images/home-current-winter.jpg)
 
+![Café menu in dark mode with the selected category highlighted in green](docs/images/menu-current.jpg)
+
+![Interactive tea guide with flavor and caffeine filters above the shop shelf](docs/images/tea-guide-current.jpg)
+
 ![Behind the counter at Blue Tea with falling snow and winter decorations](docs/images/home-counter-snow.jpg)
 
 ![Table reservation form and opening hours in light mode](docs/images/reservation-current.jpg)
 
-![Café menu in dark mode with the selected category highlighted in green](docs/images/menu-current.jpg)
+![Weekly specials with illustrated teapot and coffee cup, discounts and copyable codes](docs/images/weekly-offers.jpg)
 
-![Tea guide showing herbal recommendations and flavor and caffeine filters](docs/images/tea-guide-current.jpg)
+![Five customer reviews displayed as handwritten café notes around the average rating](docs/images/customer-notes.jpg)
 
 <details>
 <summary>Shop, journal, about, and contact</summary>
